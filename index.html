@@ -370,6 +370,7 @@
         <div class="seg" role="tablist">
           <button id="tab-quiz" class="seg-btn active" type="button">瘋狂刷題（20 題）</button>
           <button id="tab-notes" class="seg-btn" type="button">場景複習總整理</button>
+          <button id="tab-kb" class="seg-btn" type="button">小知識・教學補充</button>
         </div>
         <div id="quiz-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <div class="seg" role="tablist">
@@ -620,6 +621,174 @@
 
       <div style="display:flex;justify-content:center;padding-top:4px;">
         <button id="notes-to-quiz-btn" class="primary-btn" type="button">複習好了，馬上開刷 20 題！</button>
+      </div>
+    </section>
+
+
+    <!-- KNOWLEDGE BASE VIEW (Understand WHY, not rote memorization) -->
+    <section id="kb-view" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card search-box">
+        <div class="search-row">
+          <input id="kb-search" class="search-input" type="search" placeholder="查觀念（例如：耐磨、光牢度、防潑水、起球、牛皮、楊謹華、為什麼、抱枕…）" />
+          <button id="kb-clear" class="ghost-btn" type="button">清除</button>
+        </div>
+        <div class="topic-pills" role="tablist" aria-label="小知識分類">
+          <button data-kb="all" class="kb-btn topic-btn active" type="button">全部知識</button>
+          <button data-kb="metrics" class="kb-btn topic-btn" type="button">布料與皮革指標</button>
+          <button data-kb="materials" class="kb-btn topic-btn" type="button">不同材質優劣勢</button>
+          <button data-kb="promo-why" class="kb-btn topic-btn" type="button">活動為什麼這樣推？</button>
+        </div>
+      </div>
+
+      <!-- KB 1: Metrics explained simply -->
+      <div class="card notes-card kb-section" data-kb="metrics">
+        <h2>布料與皮革測試指標｜白話翻譯</h2>
+        <div class="study-grid two-col">
+          <div class="mini-card kb-item">
+            <div class="mini-head"><span class="mini-title">耐磨係數（馬丁代爾測試）</span><span class="mini-price">磨幾下會破</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge feat">原理</span><span>機器拿標準布反覆畫圈摩擦樣布，計算「磨幾次」才開始起毛破損。</span></div>
+              <div class="kv-row"><span class="kv-badge pro">怎麼看</span><span><code>1.5 萬</code> 溫柔家用（Bombi）｜<code>3 萬</code> 一般家用（Kumo）｜<code>5 萬</code> 高頻家庭（Mochi）｜<code>10 萬+</code> 商用級超耐操（Mellow、Molla）。</span></div>
+              <div class="kv-row"><span class="kv-badge scene">怎麼講</span><span>別只唸數字，翻譯成生活：「一般沙發 2 萬就夠用，這款磨到 10 萬次，天天坐蹭也很耐。」</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card kb-item">
+            <div class="mini-head"><span class="mini-title">光色牢度（日曬褪色）</span><span class="mini-price">1～5 級</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge feat">原理</span><span>用強光模擬太陽光長期照射，看顏色會不會褪淡。<strong>級數越高，越不怕曬。</strong></span></div>
+              <div class="kv-row"><span class="kv-badge pro">實例</span><span><strong>Wata <code>&gt;5</code></strong>：大片落地窗／西曬客廳很安心。</span></div>
+              <div class="kv-row"><span class="kv-badge err">注意</span><span><strong>Kumo <code>2–3</code></strong>：建議避開陽光長期直曬（或加裝紗簾）。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card kb-item">
+            <div class="mini-head"><span class="mini-title">乾／濕色牢度（摩擦掉色）</span><span class="mini-price">1～5 級</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge feat">原理</span><span>用「乾布」與「濕布」用力擦，測顏色會不會沾到衣服或抹布上（越高越穩）。</span></div>
+              <div class="kv-row"><span class="kv-badge err">大陷阱</span><span><strong>Aura 主椅濕色牢度 <code>4</code></strong>，但<strong>Aura 皮腳凳是 <code>2</code></strong>！提醒客人保養腳凳要輕拭、不要拿濕抹布猛搓。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card kb-item">
+            <div class="mini-head"><span class="mini-title">起毛球等級（起球測試）</span><span class="mini-price">1～5 級</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge feat">原理</span><span>布面反覆摩擦後，會不會糾結成一顆顆毛球。<strong>5 級最頂（幾乎不起球）</strong>。</span></div>
+              <div class="kv-row"><span class="kv-badge pro">實例</span><span><strong>Mochi <code>5</code> 級</strong>（滿分超安心）；Mellow、Kumo 為 <code>4</code> 級（日常表現也很好）。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card kb-item">
+            <div class="mini-head"><span class="mini-title">防潑水 ≠ 100% 完全防水</span><span class="mini-price">爭取擦拭時間</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge feat">原理</span><span>表層有抗滲塗層，飲料剛滴上去會<strong>凝成水珠</strong>，幫你爭取幾十秒～幾分鐘的黃金清潔時間。</span></div>
+              <div class="kv-row"><span class="kv-badge err">別講錯</span><span>不是丟進水裡不濕的「防水」！打翻要立刻用乾布<strong>「輕拍吸乾」</strong>，不要用力來回搓。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card kb-item">
+            <div class="mini-head"><span class="mini-title">LWG / TSCA / FSC 認證比喻</span><span class="mini-price">一看就懂</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge pro">LWG 金級</span><span>像餐廳的「<strong>五星環保衛生廚房認證</strong>」——認證的是<strong>製革廠（工廠）</strong>環保與職安，<strong>不是</strong>這張皮多厚或多耐磨！</span></div>
+              <div class="kv-row"><span class="kv-badge mat">TSCA</span><span>美國板材甲醛釋放標準（符合安全值，<strong>不等於零甲醛</strong>）。</span></div>
+              <div class="kv-row"><span class="kv-badge feat">FSC</span><span>負責任森林管理認證，木頭來源合法永續（Sella 具備）。</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KB 2: Material pros & cons -->
+      <div class="card notes-card kb-section" data-kb="materials">
+        <h2>不同材質優劣勢｜客人問「哪種比較好？」怎麼回</h2>
+        <div class="study-grid two-col">
+          <div class="mini-card kb-item">
+            <div class="mini-head"><span class="mini-title">半苯染頭層牛皮</span><span class="mini-price">真皮手感＋好顧</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge pro">優勢</span><span>保有毛孔透氣、久坐不悶與柔軟觸感，表層又有薄保護層，比全苯染更好清潔保養。</span></div>
+              <div class="kv-row"><span class="kv-badge err">劣勢</span><span>怕尖銳物刮傷、怕直曬龜裂、不能用酒精或強酸鹼清潔劑。</span></div>
+              <div class="kv-row"><span class="kv-badge mat">厚度差</span><span><code>1.4–1.6mm</code> 厚實挺括（主力沙發/Aura）；<code>1.0–1.2mm</code> 輕柔服貼（Muse）；<code>0.9–1.1mm</code> 俐落包覆（Dober）。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card kb-item">
+            <div class="mini-head"><span class="mini-title">100% 聚酯纖維布</span><span class="mini-price">耐操好照顧</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge pro">優勢</span><span>強韌超耐磨（Mellow、Molla 皆破 <code>100,000</code>）、不易縮水變形、色牢度高，高頻使用首選。</span></div>
+              <div class="kv-row"><span class="kv-badge err">劣勢</span><span>天然透氣感略遜棉麻，但搭配羽毛填充依然蓬鬆舒服。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card kb-item">
+            <div class="mini-head"><span class="mini-title">棉 / 亞麻 / 嫘縈混紡布</span><span class="mini-price">自然溫潤北歐感</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge pro">優勢</span><span>觸感柔和有天然織紋、透氣度佳，視覺很有溫潤質感（如 Kumo、Mochi）。</span></div>
+              <div class="kv-row"><span class="kv-badge err">劣勢</span><span>天然纖維比例高時（像 Kumo 含棉 62%＋亞麻 20%），耐磨與光牢度通常不如純聚酯，需留意避開強光直曬。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card kb-item">
+            <div class="mini-head"><span class="mini-title">獨立筒坐墊 vs 羽毛填充</span><span class="mini-price">坐感大不同</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge pro">獨立筒</span><span>像床墊一樣每顆彈簧獨立支撐，澎彈耐坐不易塌陷（<strong>Kumo、Womba</strong>）。</span></div>
+              <div class="kv-row"><span class="kv-badge feat">羽毛+纖維</span><span>坐下去有雲朵般的柔軟包覆感，偶爾拍一拍就恢復蓬鬆（<strong>Wata、Bombi、Molla</strong>）。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card kb-item" style="grid-column: 1 / -1;">
+            <div class="mini-head"><span class="mini-title">實木比較：梣木 vs 白橡木</span><span class="mini-price">硬度超接近</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge mat">硬度對比</span><span>詹氏硬度：<strong>梣木 <code>1,320</code></strong> vs <strong>白橡木 <code>1,350</code></strong>，其實非常接近，都很堅固耐用！</span></div>
+              <div class="kv-row"><span class="kv-badge feat">外觀差別</span><span><strong>梣木</strong>紋理清楚俐落（Hugo、Lun、Ranch、Sella 黑色）；<strong>白橡木</strong>色調暖黃溫潤（Sella 原木色、Dober 椅框）。</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KB 3: Why these promotions exist -->
+      <div class="card notes-card kb-section" data-kb="promo-why">
+        <h2>12 月活動背後的商業邏輯｜搞懂 Why 就不用死背！</h2>
+        <div class="study-grid">
+          <div class="mini-card kb-item">
+            <div class="mini-head"><span class="mini-title">1. 為什麼推「雙 12 / 年終最後優惠」？</span><span class="mini-price">年底收單高峰</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge scene">為什麼</span><span>年底交屋潮＋年前換家具剛需，加上衝全年業績最後一波；給明確截止日（<code>2027/1/6</code> 年前最後下訂），幫猶豫的客人下決定。</span></div>
+              <div class="kv-row"><span class="kv-badge pro">怎麼設計</span><span><strong>滿萬折 1,000</strong> 降低進場門檻 → <strong>滿 4 萬免運</strong>拉高客單 → <strong>滿 10 萬 9 折</strong>鎖住整屋成家大單。</span></div>
+              <div class="kv-row"><span class="kv-badge err">排除邏輯</span><span>枕頭／棉被／保潔墊加價購本身已是低價引流品、毛利薄，再折就虧，所以排除！</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card kb-item">
+            <div class="mini-head"><span class="mini-title">2. 為什麼推「買沙發加購家具送抱枕」？</span><span class="mini-price">拉高客單價的鉤子</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge scene">核心目的</span><span>很多客人只買沙發（單筆停在 5～7 萬）。公司拿平常<strong>加購價 <code>$999</code> 的抱枕</strong>當贈品，<strong>真正的目的是讓你順理成章幫客人搭茶几、餐桌、床墊或邊櫃，把客單再往上拉 <code>$25,000</code> 以上！</strong></span></div>
+              <div class="kv-row"><span class="kv-badge feat">為什麼不算沙發與腳凳</span><span>如果沙發也算進 $25,000，每張沙發都會白送 2 顆，失去「帶動加購家具」的意義；腳凳是沙發附屬品，不算進來才能真的帶出跨品類搭配！</span></div>
+              <div class="kv-row"><span class="kv-badge pro">怎麼講最好</span><span>順序一定是「<strong>先聊家具搭配 → 再帶 $25,000 門檻 → 最後說原本加購價 999 的抱枕現在直接送</strong>」，客人會覺得超賺而不是被迫湊單。</span></div>
+              <div class="kv-row"><span class="kv-badge err">為什麼改色要先加後刪</span><span>系統靠「訂單裡有這筆贈品」來掛活動標籤；先刪掉可能會讓標籤斷掉，系統就認不出免費贈品了。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card kb-item">
+            <div class="mini-head"><span class="mini-title">3. 為什麼推「楊謹華生日慶」滿萬送飛機枕？</span><span class="mini-price">社群擴散＋導流門市</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge scene">為什麼</span><span>趁代言人楊謹華生日（免費高熱度話題！），用高感知價值的「減壓飛機枕（<code>$1,200</code>）」當誘因，讓客人主動在 <strong>IG 限動轉發＋雙標註</strong>，把線下客人變成免費幫我們宣傳的口碑！</span></div>
+              <div class="kv-row"><span class="kv-badge pro">為什麼限門市＋只到 12/30</span><span>目的是把線上觀眾<strong>導流進全台 7 間門市現場下單</strong>，所以排除網單／電話／LINE 結單；而且生日慶檔期只到 <code>12/30</code>，不會跟主檔期最後延長混在一起。</span></div>
+              <div class="kv-row"><span class="kv-badge err">為什麼隨訂單出貨＋同址限 1</span><span>避免客人現場拿了現貨後卻退單，也防止大單拆成好幾筆套利拿免費贈品；所以退貨未達萬且已開封須 <code>$1,200</code> 買斷。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card kb-item">
+            <div class="mini-head"><span class="mini-title">4. 為什麼推「小寶優居成家禮遇」？</span><span class="mini-price">異業高價值客群</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge scene">為什麼</span><span>對方客群多半是剛裝潢、正要買齊整屋家具的<strong>高價值成家客</strong>，所以特別給到 <code>滿 10 萬 88 折</code>＋<code>滿 5 萬送 2 涼感枕</code>，把整戶預算留在我們家！</span></div>
+              <div class="kv-row"><span class="kv-badge pro">為什麼要貼標籤又手動輸碼</span><span><strong>貼標籤</strong>是為了讓公司追蹤「這次異業合作到底帶來多少業績」；<strong>手動輸碼＋不給客人</strong>是避免折扣碼被截圖流出，讓非合作客拿去濫用。</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding-top:4px;">
+        <button id="kb-to-notes-btn" class="ghost-btn" type="button">看速查總整理</button>
+        <button id="kb-to-quiz-btn" class="primary-btn" type="button">觀念通了，馬上刷 20 題！</button>
       </div>
     </section>
 
@@ -2226,6 +2395,7 @@ const QUESTIONS = [
       layout: 'focus',
       mode: 'mixed20',   // 'mixed20' | 'promo20' | 'product20' | 'wrong'
       topic: 'all',
+      kbTopic: 'all',
       items: [],
       displayOrder: [],  // sorted wrong-first after submit
       answers: {},
@@ -2328,8 +2498,26 @@ const QUESTIONS = [
       document.getElementById('mode-row').classList.toggle('hidden', v !== 'quiz');
       document.getElementById('quiz-controls').classList.toggle('hidden', v !== 'quiz');
       document.getElementById('notes-view').classList.toggle('hidden', v !== 'notes');
+      document.getElementById('kb-view').classList.toggle('hidden', v !== 'kb');
       document.getElementById('tab-quiz').classList.toggle('active', v === 'quiz');
       document.getElementById('tab-notes').classList.toggle('active', v === 'notes');
+      document.getElementById('tab-kb').classList.toggle('active', v === 'kb');
+    }
+
+    function filterKb() {
+      const kw = document.getElementById('kb-search').value.trim().toLowerCase();
+      document.querySelectorAll('.kb-section').forEach(sec => {
+        const okTopic = state.kbTopic === 'all' || sec.dataset.kb === state.kbTopic;
+        if (!okTopic) { sec.classList.add('hidden'); return; }
+        const items = sec.querySelectorAll('.kb-item');
+        let anyVisible = false;
+        items.forEach(el => {
+          const hit = !kw || el.textContent.toLowerCase().includes(kw);
+          el.classList.toggle('hidden', !hit);
+          if (hit) anyVisible = true;
+        });
+        sec.classList.toggle('hidden', kw && !anyVisible);
+      });
     }
 
     function setLayout(l) {
@@ -2713,6 +2901,16 @@ const QUESTIONS = [
 
     document.getElementById('tab-quiz').addEventListener('click', () => setView('quiz'));
     document.getElementById('tab-notes').addEventListener('click', () => setView('notes'));
+    document.getElementById('tab-kb').addEventListener('click', () => setView('kb'));
+    document.getElementById('kb-to-notes-btn').addEventListener('click', () => setView('notes'));
+    document.getElementById('kb-to-quiz-btn').addEventListener('click', () => { setView('quiz'); startRound('mixed20'); });
+    document.querySelectorAll('.kb-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.kbTopic = btn.dataset.kb;
+      document.querySelectorAll('.kb-btn').forEach(b => b.classList.toggle('active', b === btn));
+      filterKb();
+    }));
+    document.getElementById('kb-search').addEventListener('input', filterKb);
+    document.getElementById('kb-clear').addEventListener('click', () => { document.getElementById('kb-search').value = ''; filterKb(); });
     document.getElementById('notes-to-quiz-btn').addEventListener('click', () => { setView('quiz'); startRound('mixed20'); });
     document.getElementById('layout-focus').addEventListener('click', () => setLayout('focus'));
     document.getElementById('layout-list').addEventListener('click', () => setLayout('list'));
