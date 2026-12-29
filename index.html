@@ -515,6 +515,98 @@
       font-size: 12.8px;
       padding: 1px 6px;
     }
+
+    /* === Mobile Overflow & iOS Safari Polish === */
+    .seg {
+      max-width: 100%;
+    }
+    .nav-bar {
+      width: 100%;
+    }
+    .hero-top > div:first-child {
+      min-width: 0;
+      flex: 1 1 280px;
+    }
+    @media (max-width: 639px) {
+      .wrap {
+        padding: 16px 14px 128px;
+      }
+      .hero {
+        padding: 20px 16px 16px;
+        gap: 14px;
+      }
+      .hero-top {
+        flex-direction: column;
+        gap: 12px;
+      }
+      .hero-top > div:first-child {
+        flex: none;
+        width: 100%;
+      }
+      .mastery-box {
+        width: 100%;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        padding: 11px 16px;
+      }
+      .mastery-box > div {
+        margin: 0;
+      }
+      .mastery-num {
+        font-size: 24px;
+        margin-top: 0;
+      }
+      .nav-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .nav-bar > .seg {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        width: 100%;
+      }
+      .nav-bar > .seg .seg-btn {
+        padding: 8px 6px;
+        font-size: 13px;
+        text-align: center;
+      }
+      #quiz-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      #quiz-controls > .seg {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      #quiz-controls > .seg .seg-btn {
+        padding: 7px 6px;
+        font-size: 12.5px;
+        text-align: center;
+      }
+      .mini-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .search-box {
+        padding: 14px 14px;
+      }
+      .notes-card {
+        padding: 18px 16px;
+      }
+      .mini-card {
+        padding: 14px 14px;
+      }
+      .kv-badge {
+        min-width: 56px;
+        font-size: 11px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -543,9 +635,9 @@
 
       <div class="nav-bar">
         <div class="seg" role="tablist">
-          <button id="tab-quiz" class="seg-btn active" type="button">瘋狂刷題（20 題）</button>
-          <button id="tab-notes" class="seg-btn" type="button">場景複習總整理</button>
-          <button id="tab-kb" class="seg-btn" type="button">小知識・教學補充</button>
+          <button id="tab-quiz" class="seg-btn active" type="button">刷題測驗</button>
+          <button id="tab-notes" class="seg-btn" type="button">複習整理</button>
+          <button id="tab-kb" class="seg-btn" type="button">小知識庫</button>
         </div>
         <div id="quiz-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <div class="seg" role="tablist">
