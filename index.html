@@ -340,6 +340,181 @@
     }
 
     .empty-card { padding: 40px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+    /* === Editorial Nordic Polish v2 === */
+    :root {
+      --bg: #f1ece3;
+      --bg-soft: #f8f4ed;
+      --card: #fffefb;
+      --card-muted: #f4efe6;
+      --line: #e2d9cb;
+      --line-strong: #cfc2b0;
+      --ink: #26211c;
+      --ink-2: #5b5147;
+      --ink-3: #837668;
+      --walnut: #4f6757;        /* Nordic deep sage primary */
+      --walnut-dark: #3d5144;
+      --walnut-soft: #ebf1ec;
+      --accent-wood: #8e6345;   /* Warm oak secondary accent */
+      --accent-wood-soft: #f5ebe2;
+      --sage: #3f6b53;
+      --sage-soft: #e9f2ec;
+      --sage-line: #b2cbba;
+      --berry: #b04e3a;
+      --berry-soft: #fbf1ee;
+      --berry-line: #e4bdb3;
+      --amber: #a6742e;
+      --amber-soft: #fbf4e5;
+      --amber-line: #e3c898;
+      --slate: #465d6e;
+      --slate-soft: #ecf1f4;
+      --slate-line: #c0ced8;
+      --shadow: 0 12px 32px -20px rgba(38, 33, 28, 0.14), 0 1px 4px rgba(38, 33, 28, 0.04);
+    }
+
+    html, body {
+      font-size: 15.5px;
+      line-height: 1.7;
+      background:
+        radial-gradient(960px 440px at 8% -8%, rgba(255, 253, 248, 0.96), transparent 68%),
+        radial-gradient(760px 380px at 95% 2%, rgba(226, 235, 228, 0.55), transparent 66%),
+        var(--bg);
+    }
+
+    .wrap {
+      max-width: 900px;
+      gap: 20px;
+      padding: 24px 16px 76px;
+    }
+    @media (min-width: 640px) {
+      .wrap { padding: 32px 24px 84px; gap: 22px; }
+    }
+
+    .brand-tag {
+      color: var(--accent-wood);
+      background: var(--accent-wood-soft);
+      border-color: rgba(142, 99, 69, 0.24);
+    }
+
+    .cat-pill.promo {
+      color: #845435;
+      background: #f6ebe1;
+      border-color: #e4ccb6;
+    }
+    .cat-pill.product {
+      color: #3f6b53;
+      background: #eaf2ec;
+      border-color: #b8d0c0;
+    }
+
+    /* Cleaner editorial section headers */
+    .notes-card {
+      padding: 24px 22px;
+      gap: 16px;
+    }
+    @media (min-width: 640px) {
+      .notes-card { padding: 26px 28px; }
+    }
+    .notes-card h2 {
+      padding-left: 12px;
+      border-left: 4px solid var(--walnut);
+      line-height: 1.25;
+      font-size: 21px;
+    }
+    .notes-card.red-card h2 {
+      border-left-color: var(--berry);
+    }
+
+    .study-grid { gap: 14px; }
+
+    .mini-card {
+      padding: 18px 20px;
+      gap: 11px;
+      border-radius: 18px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+    }
+    .mini-head {
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .mini-title {
+      font-size: 18px;
+      color: var(--ink);
+    }
+    .mini-price {
+      color: var(--accent-wood);
+      background: var(--accent-wood-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    /* Aligned vertical badges for effortless scanning */
+    .kv-list {
+      gap: 0;
+      font-size: 14.2px;
+      line-height: 1.65;
+    }
+    .kv-row {
+      gap: 11px;
+      padding: 7px 0;
+      border-bottom: 1px dashed rgba(207, 194, 176, 0.55);
+    }
+    .kv-row:first-child { padding-top: 2px; }
+    .kv-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .kv-badge {
+      min-width: 62px;
+      text-align: center;
+      padding: 2px 6px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      letter-spacing: 0.02em;
+      margin-top: 3px;
+    }
+    .kv-row > span:last-child {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .note-item {
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 14.2px;
+      line-height: 1.66;
+      background: #fffdf9;
+    }
+
+    .q-card {
+      padding: 22px 20px;
+      gap: 16px;
+    }
+    @media (min-width: 640px) {
+      .q-card { padding: 26px 30px; gap: 18px; }
+    }
+    .q-title {
+      line-height: 1.62;
+    }
+    .opt-btn {
+      padding: 13px 16px;
+      font-size: 14.8px;
+      line-height: 1.56;
+      border-radius: 14px;
+    }
+    .explain-box {
+      padding: 16px 18px;
+      font-size: 14.2px;
+      line-height: 1.68;
+    }
+    .bar-fill {
+      background: linear-gradient(90deg, var(--walnut), #7a9b85);
+    }
+    code {
+      background: var(--accent-wood-soft);
+      color: var(--accent-wood);
+      font-size: 12.8px;
+      padding: 1px 6px;
+    }
   </style>
 </head>
 <body>
