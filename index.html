@@ -896,7 +896,7 @@
     <section id="kb-view" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
       <div class="card search-box">
         <div class="search-row">
-          <input id="kb-search" class="search-input" type="search" placeholder="查觀念（例如：耐磨、光牢度、防潑水、起球、牛皮、楊謹華、為什麼、抱枕…）" />
+          <input id="kb-search" class="search-input" type="search" placeholder="查觀念（例如：8字形、米其林、信用卡、ppm、噴霧、幾年、西曬、為什麼…）" />
           <button id="kb-clear" class="ghost-btn" type="button">清除</button>
         </div>
         <div class="topic-pills" role="tablist" aria-label="小知識分類">
@@ -906,63 +906,94 @@
           <button data-kb="promo-why" class="kb-btn topic-btn" type="button">活動為什麼這樣推？</button>
         </div>
       </div>
-
-      <!-- KB 1: Metrics explained simply -->
+      <!-- KB 1: Metrics explained deeply (real scale + test method + sales line) -->
       <div class="card notes-card kb-section" data-kb="metrics">
-        <h2>布料與皮革測試指標｜白話翻譯</h2>
-        <div class="study-grid two-col">
+        <h2>布料與皮革指標｜搞懂「滿分多少＆實際生活差在哪」</h2>
+        <div class="study-grid">
           <div class="mini-card kb-item">
-            <div class="mini-head"><span class="mini-title">耐磨係數（馬丁代爾測試）</span><span class="mini-price">磨幾下會破</span></div>
+            <div class="mini-head"><span class="mini-title">馬丁代爾耐磨測試（Martindale）</span><span class="mini-price">轉數越高＝越耐操</span></div>
             <div class="kv-list">
-              <div class="kv-row"><span class="kv-badge feat">原理</span><span>機器拿標準布反覆畫圈摩擦樣布，計算「磨幾次」才開始起毛破損。</span></div>
-              <div class="kv-row"><span class="kv-badge pro">怎麼看</span><span><code>1.5 萬</code> 溫柔家用（Bombi）｜<code>3 萬</code> 一般家用（Kumo）｜<code>5 萬</code> 高頻家庭（Mochi）｜<code>10 萬+</code> 商用級超耐操（Mellow、Molla）。</span></div>
-              <div class="kv-row"><span class="kv-badge scene">怎麼講</span><span>別只唸數字，翻譯成生活：「一般沙發 2 萬就夠用，這款磨到 10 萬次，天天坐蹭也很耐。」</span></div>
+              <div class="kv-row"><span class="kv-badge feat">怎麼測</span><span>把布固定在圓盤上，用<strong>標準羊毛布</strong>在固定壓力下，走 <strong>「8 字形軌跡」</strong>反覆摩擦；直到<strong>斷掉 2 根紗線或明顯起毛破損</strong>為止，記錄總轉數。</span></div>
+              <div class="kv-row"><span class="kv-badge mat">分級感覺</span><span>
+                <code>1–1.5 萬</code> 輕度家用（偶爾坐的抱枕/單椅，如 <strong>Bombi &gt;1.5 萬</strong>）<br>
+                <code>2–3 萬</code> 標準家用（一般家庭天天坐 2～4 小時，穩健日常使用，如 <strong>Kumo &gt;3 萬</strong>）<br>
+                <code>4–5 萬</code> 高頻家庭（小孩/假日整天窩著也夠耐，如 <strong>Mochi &gt;5 萬</strong>）<br>
+                <code>10 萬+</code> <strong>商用等級</strong>（咖啡廳、飯店大廳天天人來人往，如 <strong>Mellow、Molla &gt;10 萬</strong>）
+              </span></div>
+              <div class="kv-row"><span class="kv-badge err">別講太死</span><span>轉數<strong>不能直接換算成「保證坐幾年」</strong>（還看牛仔褲拉鍊、寵物爪、摩擦習慣）。現場最好比喻：「一般家用 2～3 萬就夠了，這款磨到 10 萬下，是咖啡廳商用等級。」</span></div>
             </div>
           </div>
 
           <div class="mini-card kb-item">
-            <div class="mini-head"><span class="mini-title">光色牢度（日曬褪色）</span><span class="mini-price">1～5 級</span></div>
+            <div class="mini-head"><span class="mini-title">光色牢度（日曬褪色）</span><span class="mini-price">日常標示滿分 5 級</span></div>
             <div class="kv-list">
-              <div class="kv-row"><span class="kv-badge feat">原理</span><span>用強光模擬太陽光長期照射，看顏色會不會褪淡。<strong>級數越高，越不怕曬。</strong></span></div>
-              <div class="kv-row"><span class="kv-badge pro">實例</span><span><strong>Wata <code>&gt;5</code></strong>：大片落地窗／西曬客廳很安心。</span></div>
-              <div class="kv-row"><span class="kv-badge err">注意</span><span><strong>Kumo <code>2–3</code></strong>：建議避開陽光長期直曬（或加裝紗簾）。</span></div>
+              <div class="kv-row"><span class="kv-badge feat">怎麼測</span><span>模擬強烈日光長時間照射樣布，比對褪色程度。<strong>一般家具簡化標 1～5 級，最高 5 級！</strong>（就像米其林滿分只有三星一樣，拿到 5 級就是頂級）</span></div>
+              <div class="kv-row"><span class="kv-badge mat">級數感覺</span><span>
+                <code>2–3 級</code> 偏弱（<strong>Kumo</strong>）：正常採光OK，但<strong>每天西曬直曬 2～3 小時</strong>，長期容易出現色差，建議加紗簾或避開窗邊。<br>
+                <code>4 級</code> 優良：明亮室內採光幾乎看不出褪色。<br>
+                <code>&gt;5 級</code> 頂級（<strong>Wata</strong>）：落地窗大片採光也超穩定。
+              </span></div>
+              <div class="kv-row"><span class="kv-badge scene">對客話術</span><span>不必硬唸數字，直接問：「您家客廳會不會西曬？如果很曬我會優先推 <strong>Wata</strong>，布料抗曬表現非常穩。」</span></div>
             </div>
           </div>
 
           <div class="mini-card kb-item">
-            <div class="mini-head"><span class="mini-title">乾／濕色牢度（摩擦掉色）</span><span class="mini-price">1～5 級</span></div>
+            <div class="mini-head"><span class="mini-title">乾／濕色牢度（摩擦掉色）</span><span class="mini-price">滿分 5 級</span></div>
             <div class="kv-list">
-              <div class="kv-row"><span class="kv-badge feat">原理</span><span>用「乾布」與「濕布」用力擦，測顏色會不會沾到衣服或抹布上（越高越穩）。</span></div>
-              <div class="kv-row"><span class="kv-badge err">大陷阱</span><span><strong>Aura 主椅濕色牢度 <code>4</code></strong>，但<strong>Aura 皮腳凳是 <code>2</code></strong>！提醒客人保養腳凳要輕拭、不要拿濕抹布猛搓。</span></div>
+              <div class="kv-row"><span class="kv-badge feat">怎麼測</span><span>分別拿「乾白布」和「濕白布」加壓摩擦布/皮面，看白布有沒有被染上顏色（1 級最容易掉色、5 級幾乎不掉色）。</span></div>
+              <div class="kv-row"><span class="kv-badge err">關鍵陷阱</span><span>主力皮沙發與 Aura 主椅濕色牢度為 <code>4</code>；但 <strong>Aura 皮腳凳濕色牢度只有 <code>2</code></strong>！意思是濕擦容易有掉色風險，平常要提醒客人<strong>乾布輕拭＋溫和保養</strong>，別拿濕抹布猛搓。</span></div>
             </div>
           </div>
 
           <div class="mini-card kb-item">
-            <div class="mini-head"><span class="mini-title">起毛球等級（起球測試）</span><span class="mini-price">1～5 級</span></div>
+            <div class="mini-head"><span class="mini-title">起毛球等級（起球測試）</span><span class="mini-price">滿分 5 級</span></div>
             <div class="kv-list">
-              <div class="kv-row"><span class="kv-badge feat">原理</span><span>布面反覆摩擦後，會不會糾結成一顆顆毛球。<strong>5 級最頂（幾乎不起球）</strong>。</span></div>
-              <div class="kv-row"><span class="kv-badge pro">實例</span><span><strong>Mochi <code>5</code> 級</strong>（滿分超安心）；Mellow、Kumo 為 <code>4</code> 級（日常表現也很好）。</span></div>
+              <div class="kv-row"><span class="kv-badge feat">怎麼測</span><span>模擬衣物天天摩擦沙發表面後，與標準照片比對毛球多寡。<strong>1 級整片毛球、5 級幾乎零毛球（天花板）</strong>。</span></div>
+              <div class="kv-row"><span class="kv-badge pro">級數感覺</span><span>
+                <code>1–2 級</code> 容易顯舊｜<code>3 級</code> 普通家用可接受<br>
+                <code>4 級</code>（<strong>Mellow、Kumo</strong>）：家用非常優秀，頂多極少細微浮毛，不太影響外觀。<br>
+                <code>5 級</code>（<strong>Mochi</strong>）：<strong>滿分天花板</strong>，重度摩擦後依然平整俐落。
+              </span></div>
             </div>
           </div>
 
           <div class="mini-card kb-item">
-            <div class="mini-head"><span class="mini-title">防潑水 ≠ 100% 完全防水</span><span class="mini-price">爭取擦拭時間</span></div>
+            <div class="mini-head"><span class="mini-title">防潑水 vs 完全防水｜維持多久？</span><span class="mini-price">約半年～2 年遞減</span></div>
             <div class="kv-list">
-              <div class="kv-row"><span class="kv-badge feat">原理</span><span>表層有抗滲塗層，飲料剛滴上去會<strong>凝成水珠</strong>，幫你爭取幾十秒～幾分鐘的黃金清潔時間。</span></div>
-              <div class="kv-row"><span class="kv-badge err">別講錯</span><span>不是丟進水裡不濕的「防水」！打翻要立刻用乾布<strong>「輕拍吸乾」</strong>，不要用力來回搓。</span></div>
+              <div class="kv-row"><span class="kv-badge feat">本質差別</span><span><strong>防水</strong>＝像雨衣滴水不進（但悶熱不透氣，沒人想天天坐塑膠布）；<strong>防潑水</strong>＝表面加抗滲保護膜，<strong>保留透氣</strong>，讓液體先<strong>凝成水珠約 30 秒～幾分鐘</strong>，爭取擦拭時間！</span></div>
+              <div class="kv-row"><span class="kv-badge mat">維持多久</span><span>塗層會隨摩擦、擦拭與清洗慢慢消耗，業界一般視使用頻率約 <strong>半年～1～2 年</strong> 漸減（越常用力擦或熱水/酒精清，退得越快）。</span></div>
+              <div class="kv-row"><span class="kv-badge scene">沒有怎麼辦</span><span>① 打翻立刻用乾紙巾<strong>「輕壓吸乾」</strong>（別來回搓擴散）→ ② 可自行購買<strong>市售織品防潑水噴霧</strong>（先在隱藏處試噴不變色，每隔數月補噴）→ ③ 重度汙漬建議找專業到府清洗。</span></div>
             </div>
           </div>
 
           <div class="mini-card kb-item">
-            <div class="mini-head"><span class="mini-title">LWG / TSCA / FSC 認證比喻</span><span class="mini-price">一看就懂</span></div>
+            <div class="mini-head"><span class="mini-title">三大認證有多厲害？（米其林星級比喻）</span><span class="mini-price">看懂滿分標準</span></div>
             <div class="kv-list">
-              <div class="kv-row"><span class="kv-badge pro">LWG 金級</span><span>像餐廳的「<strong>五星環保衛生廚房認證</strong>」——認證的是<strong>製革廠（工廠）</strong>環保與職安，<strong>不是</strong>這張皮多厚或多耐磨！</span></div>
-              <div class="kv-row"><span class="kv-badge mat">TSCA</span><span>美國板材甲醛釋放標準（符合安全值，<strong>不等於零甲醛</strong>）。</span></div>
-              <div class="kv-row"><span class="kv-badge feat">FSC</span><span>負責任森林管理認證，木頭來源合法永續（Sella 具備）。</span></div>
+              <div class="kv-row"><span class="kv-badge pro">LWG 金級</span><span><strong>製革廠界的「米其林環保三星」！</strong>由 Nike、IKEA、Timberland 發起，分銅/銀/<strong>金（最高級，≥95 分）</strong>，不是永久有效、到期要重審。要過廢水、化學品、能源、廢棄物、職安 5 大關，做到 <strong>84% 原料溯源＋省水 80%</strong>。<em>（但它認證的是「工廠環保」，不是「皮的厚薄耐磨」）</em></span></div>
+              <div class="kv-row"><span class="kv-badge feat">FSC 認證</span><span><strong>木材界的「永續身分證」！</strong>確保每根木頭來自合法管理、不濫伐雨林、會種回去的森林，整條供應鏈都要追蹤（<strong>Sella 實木款</strong>具備）。</span></div>
+              <div class="kv-row"><span class="kv-badge mat">美國 TSCA</span><span><strong>板材界的「美國聯邦嚴格法規」</strong>（承襲加州 CARB P2），強制把人造板甲醛釋放量壓在極低上限（依板材類型約 <code>0.05～0.11 ppm</code>）。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card kb-item">
+            <div class="mini-head"><span class="mini-title">甲醛多少傷身？為什麼不能說「零甲醛」？</span><span class="mini-price">台灣標準 ≤ 0.08 ppm</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge mat">安全概念</span><span>台灣室內空氣品質標準：室內甲醛 1 小時平均值<strong>不得超過 <code>0.08 ppm</code></strong>。低濃度（約 <code>0.1 ppm</code> 以上）敏感族群就可能<strong>刺眼、喉嚨癢</strong>，長期高濃度才傷身。</span></div>
+              <div class="kv-row"><span class="kv-badge err">為何不講零</span><span><strong>連天然原木本身都含極微量甲醛！</strong>加工家具幾乎不可能絕對是 <code>0.000</code>，講「零甲醛」容易被認定不實宣稱。正確說法：「<strong>板材通過美國 TSCA 嚴格標準，甲醛釋放控制在極低安全範圍內</strong>。」</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card kb-item">
+            <div class="mini-head"><span class="mini-title">牛皮厚度差在哪？（用信用卡比喻！）</span><span class="mini-price">1 張卡 ≈ 0.76 mm</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge mat">0.9–1.1 mm</span><span>約 1 張多一點信用卡厚（<strong>Dober 板凳</strong>）→ 手感俐落、能緊實包覆木框邊角。</span></div>
+              <div class="kv-row"><span class="kv-badge mat">1.0–1.2 mm</span><span>輕盈服貼曲線（<strong>Muse 單人椅</strong>）→ 柔順貼合單椅弧度，不會硬邦邦。</span></div>
+              <div class="kv-row"><span class="kv-badge pro">1.4–1.6 mm</span><span>快接近 <strong>2 張信用卡厚</strong>（<strong>Hugo / Lun / Aura / Ranch / Womba</strong>）→ <strong>扎實挺括、抗拉扯、長期坐不易鬆垮起皺</strong>，是沙發的黃金厚度！<em>（並不是越厚就越好，太厚反而偏硬不服貼）</em></span></div>
             </div>
           </div>
         </div>
       </div>
+
 
       <!-- KB 2: Material pros & cons -->
       <div class="card notes-card kb-section" data-kb="materials">
