@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-    <link rel="icon" type="image/png" href="icon-180.png" />
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="icon-180.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <meta name="apple-mobile-web-app-title" content="居家知識庫" />
   <title>MR. LIVING｜96 題滿分衝刺・每次 20 題</title>
@@ -39,8 +42,8 @@
       --radius-xl: 24px;
       --radius-lg: 18px;
       --radius-md: 13px;
-      --font-body: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
-      --font-display: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+      --font-body: "JinXuanLatte", "Zen Maru Gothic", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      --font-display: "JinXuanLatte", "Zen Maru Gothic", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
     }
 
     * { box-sizing: border-box; }
@@ -677,6 +680,258 @@
       }
       .brand-mark-wrap {
         width: 50px;
+      }
+    }
+
+    /* === Japandi Glassmorphism v3 === */
+    :root {
+      /* Exact palette extracted from Kane's 3 Japandi Mood Board images */
+      --bg: #f5f1eb;            /* Warm White / Ivory */
+      --beige: #e7dcc6;         /* Soft Beige */
+      --taupe: #c4b399;         /* Taupe */
+      --clay: #d8b88b;          /* Light Wood / Warm Clay */
+      --wood: #9e774f;          /* Soft Wood */
+      --wood-dark: #6f4e32;     /* Deep Walnut */
+      --olive: #687153;         /* Deep Sage / Olive primary */
+      --olive-dark: #50583f;
+      --sage: #8a927a;          /* Classic Sage Green */
+      --stone: #a9a69a;         /* Stone Grey */
+
+      --bg-soft: rgba(255, 252, 247, 0.56);
+      --card: rgba(255, 253, 249, 0.62);
+      --card-muted: rgba(231, 220, 198, 0.34);
+      --line: rgba(255, 255, 255, 0.72);
+      --line-subtle: rgba(169, 166, 154, 0.28);
+      --line-strong: rgba(138, 128, 114, 0.34);
+
+      --ink: #3a342c;           /* Warm deep charcoal walnut */
+      --ink-2: #625a4f;         /* Refined stone ink */
+      --ink-3: #8c8478;         /* Soft muted stone */
+
+      --walnut: var(--olive);
+      --walnut-dark: var(--olive-dark);
+      --walnut-soft: rgba(138, 146, 122, 0.16);
+      --accent-wood: var(--wood-dark);
+      --accent-wood-soft: rgba(216, 184, 139, 0.22);
+
+      --sage-soft: rgba(138, 146, 122, 0.18);
+      --sage-line: rgba(104, 113, 83, 0.36);
+
+      --berry: #a45742;         /* Muted terracotta clay */
+      --berry-soft: rgba(164, 87, 66, 0.11);
+      --berry-line: rgba(164, 87, 66, 0.32);
+
+      --amber: #9c723b;         /* Warm honey oak */
+      --amber-soft: rgba(216, 184, 139, 0.24);
+      --amber-line: rgba(158, 119, 79, 0.34);
+
+      --slate: #626b64;
+      --slate-soft: rgba(169, 166, 154, 0.18);
+      --slate-line: rgba(169, 166, 154, 0.36);
+
+      --shadow:
+        0 18px 42px -24px rgba(63, 57, 49, 0.22),
+        0 4px 12px -6px rgba(63, 57, 49, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.88);
+
+      --font-body: "JinXuanLatte", "Zen Maru Gothic", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      --font-display: "JinXuanLatte", "Zen Maru Gothic", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    }
+
+    /* Warm light-dappled Japandi backdrop so frosted glass visibly refracts */
+    html, body {
+      background-color: #f0e8dc;
+      background-image:
+        radial-gradient(640px 520px at 10% 8%, rgba(216, 184, 139, 0.38), transparent 64%),
+        radial-gradient(580px 520px at 92% 14%, rgba(138, 146, 122, 0.28), transparent 62%),
+        radial-gradient(680px 540px at 84% 72%, rgba(231, 220, 198, 0.62), transparent 66%),
+        radial-gradient(560px 460px at 14% 86%, rgba(158, 119, 79, 0.18), transparent 64%),
+        linear-gradient(160deg, #f7f3ed 0%, #ede4d6 52%, #e6ddd0 100%);
+      background-attachment: fixed;
+      color: var(--ink);
+      font-family: var(--font-body);
+    }
+
+    /* Force JinXuanLatte everywhere with crisp weight hierarchy */
+    h1, h2, .display, .brand-tag, .cat-pill, .q-num, .opt-letter,
+    .dot, .score-big, .stamp, .mastery-num, .mini-title, .tip-key,
+    .review-divider, .h-score, code {
+      font-family: var(--font-body);
+    }
+    .display, h2, .mini-title, .q-num, .opt-letter, .score-big, .stamp,
+    .mastery-num, .brand-lockup-text, .tip-key, .review-divider, .h-score {
+      font-weight: 700;
+    }
+
+    /* Frosted Glass Cards */
+    .card {
+      background: linear-gradient(145deg, rgba(255, 253, 249, 0.72) 0%, rgba(250, 245, 237, 0.50) 100%);
+      backdrop-filter: blur(22px) saturate(132%);
+      -webkit-backdrop-filter: blur(22px) saturate(132%);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: var(--shadow);
+    }
+
+    .notes-card.red-card {
+      background: linear-gradient(160deg, rgba(252, 242, 238, 0.74) 0%, rgba(255, 251, 247, 0.56) 100%);
+      border-color: rgba(164, 87, 66, 0.28);
+    }
+
+    .result-card.pass {
+      background: linear-gradient(145deg, rgba(235, 241, 234, 0.78) 0%, rgba(255, 253, 249, 0.58) 100%);
+      border-color: var(--sage-line);
+    }
+    .result-card.miss {
+      background: linear-gradient(145deg, rgba(251, 240, 236, 0.78) 0%, rgba(255, 253, 249, 0.58) 100%);
+      border-color: var(--berry-line);
+    }
+
+    /* Glassy nested surfaces */
+    .mini-card {
+      background: rgba(255, 252, 247, 0.52);
+      backdrop-filter: blur(12px) saturate(120%);
+      -webkit-backdrop-filter: blur(12px) saturate(120%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 8px 22px -18px rgba(63, 57, 49, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .mini-head {
+      border-bottom-color: var(--line-subtle);
+    }
+    .kv-row {
+      border-bottom-color: rgba(169, 166, 154, 0.25);
+    }
+    .note-item {
+      background: rgba(255, 253, 250, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.76);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    .mastery-box, .stat-box, .h-item {
+      background: rgba(255, 252, 247, 0.52);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.76);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    /* Brand lockup with subtle frosted glass badge around the icon */
+    .brand-mark-wrap {
+      width: clamp(54px, 9.5vw, 68px);
+      height: clamp(54px, 9.5vw, 68px);
+      padding: 9px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.74) 0%, rgba(231, 220, 198, 0.34) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 10px 24px -14px rgba(63, 57, 49, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .brand-lockup-text {
+      color: #3a342c;
+      font-weight: 700;
+    }
+    .brand-lockup-text.sub {
+      color: var(--olive);
+      font-weight: 500;
+    }
+    .brand-edition-row {
+      border-bottom-color: var(--line-subtle);
+    }
+
+    /* Frosted glass controls & options */
+    .seg {
+      background: rgba(231, 220, 198, 0.34);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      box-shadow: inset 0 1px 2px rgba(63, 57, 49, 0.06);
+    }
+    .seg-btn.active {
+      background: rgba(255, 253, 250, 0.88);
+      color: var(--olive-dark);
+      box-shadow: 0 4px 12px -6px rgba(63, 57, 49, 0.26), inset 0 1px 0 #fff;
+    }
+
+    .chip-btn, .topic-btn, .ghost-btn, .search-input, .dot {
+      background: rgba(255, 252, 247, 0.56);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 2px 6px -4px rgba(63, 57, 49, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .chip-btn.active, .topic-btn.active {
+      background: linear-gradient(145deg, #747e5e 0%, #5e674b 100%);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #fffdf9;
+      box-shadow: 0 8px 18px -10px rgba(80, 88, 63, 0.65);
+    }
+    .chip-btn.wrong-chip.active {
+      background: linear-gradient(145deg, #b5614a 0%, #984e3a 100%);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .primary-btn {
+      background: linear-gradient(145deg, #747e5e 0%, #596247 100%);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fffdf9;
+      box-shadow: 0 10px 22px -12px rgba(80, 88, 63, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .primary-btn:hover {
+      background: linear-gradient(145deg, #687153 0%, #4d553e 100%);
+    }
+
+    .opt-btn {
+      background: rgba(255, 253, 250, 0.56);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 4px 14px -12px rgba(63, 57, 49, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .opt-btn:hover:not(:disabled) {
+      background: rgba(255, 253, 250, 0.86);
+      border-color: rgba(138, 146, 122, 0.55);
+    }
+    .opt-btn.selected {
+      background: rgba(138, 146, 122, 0.18);
+      border-color: var(--olive);
+    }
+    .opt-btn.selected .opt-letter {
+      background: var(--olive);
+      border-color: var(--olive);
+      color: #fffdf9;
+    }
+    .opt-letter {
+      background: rgba(255, 255, 255, 0.8);
+      border-color: var(--line-strong);
+    }
+
+    .bar-track {
+      background: rgba(231, 220, 198, 0.42);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+    .bar-fill {
+      background: linear-gradient(90deg, var(--olive), var(--sage));
+    }
+
+    .explain-box.ok {
+      background: rgba(138, 146, 122, 0.14);
+      border-color: rgba(104, 113, 83, 0.34);
+    }
+    .explain-box.bad {
+      background: rgba(164, 87, 66, 0.10);
+      border-color: rgba(164, 87, 66, 0.30);
+    }
+
+    @media (max-width: 639px) {
+      .brand-mark-wrap {
+        width: 50px;
+        height: 50px;
+        padding: 7px;
+        border-radius: 15px;
       }
     }
   </style>
