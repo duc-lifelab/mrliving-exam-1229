@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/png" href="icon-180.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <meta name="apple-mobile-web-app-title" content="居家知識庫" />
-  <title>MR. LIVING｜96 題滿分衝刺・每次 20 題</title>
+  <title>MR. LIVING｜120 題滿分衝刺・每次 10 題</title>
   <style>
     @font-face {
       font-family: "OpenHuninn";
@@ -963,18 +964,16 @@
       </div>
       <div class="brand-edition-row">
         <span class="edition-title">11 月新品 × 12 月檔期</span>
-        <span class="goal-pill">每次 20 題 · 一題 5 分 · 滿分 100 拿 $1,000</span>
+        <span class="goal-pill">每次 10 題 · 一題 10 分 · 滿分 100 拿 $1,000</span>
       </div>
       <div class="hero-top">
         <div>
           
-          <p class="hero-sub" style="margin-top:0;">
-            擴充至 96 題多元選擇題庫（含情境判斷、數字計算、防呆陷阱、跨款比較、SOP 流程、反向除錯、配對選品）。交卷後<strong>錯題自動排最上面</strong>！
-          </p>
+          <p class="hero-sub" style="margin-top:0;">120 題去線索實戰題庫（含寬度、零靠牆、情境選品、Astor/KOYO、材質結構）。比照公司 <strong>10 題制（一題 10 分）</strong>，交卷後錯題自動排最上面！</p>
         </div>
         <div class="mastery-box">
           <div class="mastery-label">題庫掌握度</div>
-          <div id="mastery-num" class="mastery-num tabular">0 / 96</div>
+          <div id="mastery-num" class="mastery-num tabular">0 / 120</div>
           <div id="mastery-meta" class="mastery-meta tabular">已看 0 · 連滿 0</div>
         </div>
       </div>
@@ -993,14 +992,14 @@
             <button id="layout-focus" class="seg-btn active" type="button">逐題專注</button>
             <button id="layout-list" class="seg-btn" type="button">整卷清單</button>
           </div>
-          <button id="new-round-btn" class="ghost-btn" type="button">換一組 20 題</button>
+          <button id="new-round-btn" class="ghost-btn" type="button">換一組 10 題</button>
         </div>
       </div>
 
       <div id="mode-row" class="mode-row">
-        <button data-mode="mixed20" class="chip-btn active" type="button">滿分模擬 20 題（10+10）</button>
-        <button data-mode="promo20" class="chip-btn" type="button">專攻 12 月活動（20）</button>
-        <button data-mode="product20" class="chip-btn" type="button">專攻 11 月新品（20）</button>
+        <button data-mode="mixed20" class="chip-btn active" type="button">滿分模擬 10 題（5+5）</button>
+        <button data-mode="promo20" class="chip-btn" type="button">專攻 12 月活動（10）</button>
+        <button data-mode="product20" class="chip-btn" type="button">專攻 11 月新品（10）</button>
         <button data-mode="wrong" class="chip-btn wrong-chip" type="button">錯題重考 (<span id="wrong-count" class="tabular">0</span>)</button>
       </div>
     </header>
@@ -1244,7 +1243,7 @@
       </div>
 
       <div style="display:flex;justify-content:center;padding-top:4px;">
-        <button id="notes-to-quiz-btn" class="primary-btn" type="button">複習好了，馬上開刷 20 題！</button>
+        <button id="notes-to-quiz-btn" class="primary-btn" type="button">複習好了，馬上開刷 10 題！</button>
       </div>
     </section>
 
@@ -1457,7 +1456,7 @@
 
       <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding-top:4px;">
         <button id="kb-to-notes-btn" class="ghost-btn" type="button">看速查總整理</button>
-        <button id="kb-to-quiz-btn" class="primary-btn" type="button">觀念通了，馬上刷 20 題！</button>
+        <button id="kb-to-quiz-btn" class="primary-btn" type="button">觀念通了，馬上刷 10 題！</button>
       </div>
     </section>
 
@@ -1692,7 +1691,7 @@
       </div>
       <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding-top:4px;">
         <button id="mat-to-kb-btn" class="ghost-btn" type="button">去看指標與認證</button>
-        <button id="mat-to-quiz-btn" class="primary-btn" type="button">學完了，馬上刷 20 題！</button>
+        <button id="mat-to-quiz-btn" class="primary-btn" type="button">學完了，馬上刷 10 題！</button>
       </div>
     </section>
 
@@ -1700,7 +1699,7 @@
     <div id="quiz-view" style="display:flex;flex-direction:column;gap:16px;">
       <section id="progress-panel" class="card progress-card">
         <div class="progress-meta">
-          <span id="progress-text" class="tabular"><strong>已作答 0 / 20 題</strong></span>
+          <span id="progress-text" class="tabular"><strong>已作答 0 / 10 題</strong></span>
           <span id="pool-hint">智慧抽題：優先出未看過／錯題</span>
         </div>
         <div class="bar-track"><div id="progress-bar" class="bar-fill" style="width:0%"></div></div>
@@ -1720,7 +1719,7 @@
           </div>
           <div class="result-actions">
             <button id="retry-wrong-btn" class="danger-btn" type="button">攻克這回錯題</button>
-            <button id="retry-new-btn" class="primary-btn" type="button">再抽 20 題新變形</button>
+            <button id="retry-new-btn" class="primary-btn" type="button">再抽 10 題新變形</button>
           </div>
         </div>
         <div id="category-breakdown" class="stats-grid"></div>
@@ -1736,14 +1735,14 @@
 
       <section id="empty-state" class="card empty-card hidden">
         <div class="display" style="font-size:26px;color:var(--sage);">錯題已全部清零</div>
-        <p style="margin:0;font-size:14px;color:var(--ink-2);">抽一組全新的 20 題變形卷，挑戰連續 100 分！</p>
-        <button id="back-all-btn" class="primary-btn" type="button" style="margin-top:6px;">抽 20 題滿分模擬</button>
+        <p style="margin:0;font-size:14px;color:var(--ink-2);">抽一組全新的 10 題變形卷，挑戰連續 100 分！</p>
+        <button id="back-all-btn" class="primary-btn" type="button" style="margin-top:6px;">抽 10 題滿分模擬</button>
       </section>
 
       <main id="quiz-container" style="display:flex;flex-direction:column;gap:14px;"></main>
 
       <footer id="submit-bar" class="card submit-bar">
-        <span id="footer-status" class="tabular" style="font-size:13.5px;color:var(--ink-2);">還有 20 題未作答（一題 5 分）</span>
+        <span id="footer-status" class="tabular" style="font-size:13.5px;color:var(--ink-2);">還有 10 題未作答（一題 10 分）</span>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <button id="reset-mastery-btn" class="ghost-btn" type="button">重置紀錄</button>
           <button id="submit-btn" class="primary-btn" type="button">交卷算分</button>
@@ -1841,9 +1840,9 @@ const QUESTIONS = [
     "q": "客人買 1 張 $59,990 沙發，加購原價 $25,500 的餐桌（折扣後實付 $23,500），未含運費。請問送幾顆抱枕？",
     "options": [
       "0 顆",
-      "1 顆（折後 $23,500 未達門檻）",
-      "2 顆（看家具「商品原價」$25,500 已滿 $25,000）",
-      "3 顆（滿 8 萬加贈）"
+      "1 顆",
+      "2 顆",
+      "3 顆"
     ],
     "answer": 2,
     "tip": "門檻看家具「商品原價」，不是折後實付！",
@@ -1854,11 +1853,11 @@ const QUESTIONS = [
     "id": "p07",
     "cat": "promo",
     "tag": "送抱枕・運費服務費",
-    "q": "客人買 1 張沙發，加購原價 $23,000 的書櫃，另加運費 $1,500 與樓層搬運費 $1,000（家具＋運費搬運共 $25,500）。請問送幾顆抱枕？",
+    "q": "客人買 1 張沙發，加購原價 $23,000 的書櫃，另加運費 $1,500 與樓層搬運費 $1,000（合計 $25,500）。請問送幾顆抱枕？",
     "options": [
       "0 顆",
-      "1 顆（運費與搬運費不計入 $25,000）",
-      "2 顆（總額已超過 $25,000）",
+      "1 顆",
+      "2 顆",
       "看門市店長決定"
     ],
     "answer": 1,
@@ -1870,12 +1869,12 @@ const QUESTIONS = [
     "id": "p08",
     "cat": "promo",
     "tag": "送抱枕・多件累計",
-    "q": "客人買 1 張沙發，並加購原價 $12,000 的邊几＋原價 $14,000 的餐椅（合計原價 $26,000）。請問送幾顆抱枕？",
+    "q": "客人買 1 張沙發，加購原價 $12,000 邊几＋原價 $14,000 餐椅。請問送幾顆抱枕？",
     "options": [
-      "0 顆（單件都不滿 $25,000）",
-      "1 顆（只算最高價那件）",
-      "2 顆（多件指定家具原價可累計滿 $25,000）",
-      "3 顆（1 張沙發＋2 件家具）"
+      "0 顆",
+      "1 顆",
+      "2 顆",
+      "3 顆"
     ],
     "answer": 2,
     "tip": "多件指定家具原價可累計；單張訂單系統上限 2 顆。",
@@ -1886,12 +1885,12 @@ const QUESTIONS = [
     "id": "p09",
     "cat": "promo",
     "tag": "送抱枕・沙發不算",
-    "q": "客人買了 1 張 $99,990 的大 4 人座沙發，只再加購 1 張原價 $4,500 的吧台椅。請問送幾顆抱枕？",
+    "q": "客人買了 1 張 $99,990 大 4 人座沙發，只再加購 1 張原價 $4,500 吧台椅。請問送幾顆抱枕？",
     "options": [
-      "0 顆（家具原價不到 $10,000）",
-      "1 顆（吧台椅算指定家具，未滿 $25,000 送 1 顆）",
-      "2 顆（總訂單金額已破 $100,000）",
-      "2 顆（沙發金額併入 $25,000）"
+      "0 顆",
+      "1 顆",
+      "2 顆",
+      "3 顆"
     ],
     "answer": 1,
     "tip": "沙發金額不算進 $25,000，只算觸發資格！",
@@ -1902,12 +1901,12 @@ const QUESTIONS = [
     "id": "p10",
     "cat": "promo",
     "tag": "送抱枕・腳凳陷阱",
-    "q": "客人買了 1 張 $69,990 沙發＋1 張同系列腳凳（原價 $23,990），說這樣是不是就能拿到 1 顆抱枕？正確答案是？",
+    "q": "客人買了 1 張 $69,990 沙發＋1 張同系列腳凳（原價 $23,990），請問這單送幾顆抱枕？",
     "options": [
-      "是，腳凳算可加購家具，送 1 顆",
-      "不是，腳凳兩邊都不算（不能觸發也不能計入 $25,000），本單 0 顆",
-      "不是，除非腳凳滿 $25,000 才算",
-      "腳凳可以折算成半顆抱枕"
+      "送 1 顆",
+      "0 顆（腳凳兩邊都不算）",
+      "滿 $25,000 才送 1 顆",
+      "可折算成半顆抱枕"
     ],
     "answer": 1,
     "tip": "腳凳＝兩邊都不算！",
@@ -1920,9 +1919,9 @@ const QUESTIONS = [
     "tag": "送抱枕・單椅陷阱",
     "q": "客人買了「Onda 旋轉單椅（$19,990）」＋「原價 $28,000 餐桌」。請問送幾顆抱枕？",
     "options": [
-      "0 顆（單椅不算主體沙發）",
+      "0 顆",
       "1 顆",
-      "2 顆（餐桌已滿 $25,000）",
+      "2 顆",
       "視是否加購腳凳而定"
     ],
     "answer": 0,
@@ -1936,9 +1935,9 @@ const QUESTIONS = [
     "tag": "送抱枕・電動單人沙發",
     "q": "客人買了「1S 電動單人沙發」＋「原價 $29,990 皮單人椅」。請問送幾顆抱枕？",
     "options": [
-      "0 顆（兩件都是單人尺寸）",
+      "0 顆",
       "1 顆",
-      "2 顆（電動單人沙發算沙發＋皮單人椅算家具且滿 $25,000）",
+      "2 顆",
       "3 顆"
     ],
     "answer": 2,
@@ -1998,11 +1997,11 @@ const QUESTIONS = [
     "id": "p16",
     "cat": "promo",
     "tag": "送抱枕・家飾排除",
-    "q": "客人買 1 張沙發＋$26,000 的「燈具、地毯與餐具擺飾」，請問送幾顆抱枕？",
+    "q": "客人買 1 張沙發＋$26,000 的「燈具、地毯與餐具擺飾」。請問送幾顆抱枕？",
     "options": [
-      "0 顆（燈具、地毯與家飾擺飾不算可加購家具）",
+      "0 顆",
       "1 顆",
-      "2 顆（原價已超過 $25,000）",
+      "2 顆",
       "看門市是否湊單"
     ],
     "answer": 0,
@@ -2494,12 +2493,12 @@ const QUESTIONS = [
     "id": "n11",
     "cat": "product",
     "tag": "Lun・掃地機高腳",
-    "q": "「Lun 3 人座皮沙發（斑鳩灰，$59,990）」之所以主打小客廳與長輩友善，下列哪組數據是關鍵賣點？",
+    "q": "客人住小坪數，想找一張「小客廳放得下、掃地機器人進得去、長輩起身不吃力」的真皮三人沙發，最推薦哪一款？",
     "options": [
-      "寬 208 cm、離地 19 cm（掃地機可過）、座高 47 cm、座深 57 cm",
-      "寬 220 cm、離地 5 cm、座高 38 cm、座深 75 cm",
-      "寬 216 cm、離地 12 cm、塑膠腳粒",
-      "寬 290 cm、可調式背靠"
+      "Womba 3 人座",
+      "Lun 3 人座",
+      "Hugo 3 人座",
+      "Mochi 3 人座"
     ],
     "answer": 0,
     "tip": "Lun＝208cm 小客廳＋離地 19cm 掃地機＋座高 47 起身不吃力。",
@@ -2526,12 +2525,12 @@ const QUESTIONS = [
     "id": "n13",
     "cat": "product",
     "tag": "Lun vs Hugo・怎麼推",
-    "q": "客人預算約 6 萬元、客廳只有 220 公分寬，想買 LWG 金級廠的斑鳩灰真皮沙發並讓掃地機器人進去。你最該推哪一款？",
+    "q": "客人預算約 6 萬元、客廳只有 220 公分寬，想買斑鳩灰真皮沙發並讓掃地機器人進去。你最該推哪一款？",
     "options": [
-      "Hugo 大 4 人座 ($99,990)",
-      "Lun 3 人座 ($59,990，寬 208 cm、離地 19 cm)",
-      "Womba 大 4 人座 ($79,990，寬 285 cm)",
-      "Ranch 3 人座 ($69,990，胡桃棕)"
+      "Hugo 大 4 人座",
+      "Lun 3 人座",
+      "Womba 大 4 人座",
+      "Ranch 3 人座"
     ],
     "answer": 1,
     "tip": "預算 6 萬＋小客廳＋斑鳩灰＋掃地機 → 直接推 Lun。",
@@ -2545,7 +2544,7 @@ const QUESTIONS = [
     "q": "客人試坐 Aura 與 Mellow 旋轉單人椅後，問你：「這兩張是插電的電動單人椅嗎？」正確回答是？",
     "options": [
       "對，兩張都是電動無段調整，需要留插座",
-      "都不是電動！兩者都是「半自動壓桿後躺＋旋轉底座」，不用插電",
+      "都不是電動，兩者都是手動（半自動）壓桿後躺＋旋轉底座",
       "只有 Aura 是電動，Mellow 是手動",
       "只有 Mellow 是電動，Aura 是手動"
     ],
@@ -2606,12 +2605,12 @@ const QUESTIONS = [
     "id": "n18",
     "cat": "product",
     "tag": "Aura vs Mellow・定價",
-    "q": "下列四件單品定價由高到低的正確排序是？",
+    "q": "將下列單椅與腳凳定價由「高到低」排序，何者正確？（不附價格提示！）",
     "options": [
-      "Aura 皮椅 ($49,990) ＞ Mellow 布椅 ($32,990) ＞ Aura 皮腳凳 ($12,990) ＞ Mellow 布腳凳 ($9,990)",
-      "Aura 皮椅 ($49,990) ＞ Muse 皮椅 ($25,990) ＞ Mellow 布椅 ($32,990) ＞ Mellow 布腳凳 ($9,990)",
-      "Mellow 布椅 ($32,990) ＞ Aura 皮椅 ($49,990) ＞ Aura 皮腳凳 ($12,990) ＞ Mellow 布腳凳 ($9,990)",
-      "Aura 皮腳凳 ($9,990) ＞ Mellow 布腳凳 ($12,990)"
+      "Aura 皮椅 ＞ Mellow 布椅 ＞ Aura 皮腳凳 ＞ Mellow 布腳凳",
+      "Aura 皮椅 ＞ Muse 皮椅 ＞ Mellow 布椅 ＞ Mellow 布腳凳",
+      "Mellow 布椅 ＞ Aura 皮椅 ＞ Aura 皮腳凳 ＞ Mellow 布腳凳",
+      "Aura 皮腳凳 ＞ Mellow 布腳凳 ＞ Mellow 布椅 ＞ Aura 皮椅"
     ],
     "answer": 0,
     "tip": "Aura 49,990 / 12,990；Mellow 32,990 / 9,990；Muse 25,990。",
@@ -2718,12 +2717,12 @@ const QUESTIONS = [
     "id": "n25",
     "cat": "product",
     "tag": "Womba・工藝結構",
-    "q": "「Womba 皮沙發（胡桃棕）」最經典的三個招牌賣點是？",
+    "q": "客人想找「胡桃棕真皮、生邊外縫工藝、獨立筒坐墊、深坐感」的沙發，應該推薦哪一款？",
     "options": [
-      "生邊外縫工藝、獨立筒坐墊、座深 65 cm 深坐感",
-      "美背設計、梣木斜腳＋中央支撐腳、座深 54 cm",
-      "離地 19 cm 掃地機可進、斑鳩灰",
-      "可調式背靠、白色雲朵緹花布"
+      "Womba 皮沙發",
+      "Ranch 皮沙發",
+      "Lun 皮沙發",
+      "Hugo 皮沙發"
     ],
     "answer": 0,
     "tip": "Womba＝外縫＋獨立筒＋深座 65 cm（有 3 人 / 大 4）。",
@@ -2734,12 +2733,12 @@ const QUESTIONS = [
     "id": "n26",
     "cat": "product",
     "tag": "Ranch・美背設計",
-    "q": "客人家是開放式客餐廳，沙發需要「擺在空間正中央（背面會露出來看）」，在 11 月胡桃棕皮沙發中你最該推哪一款？",
+    "q": "客人家是開放式客餐廳，沙發需要擺在正中央、背面會露出來看（不想擋背又要有美背），在 11 月胡桃棕皮沙發中最該推哪一款？",
     "options": [
-      "Ranch 3 人座皮沙發（低椅背＋美背設計、梣木斜腳＋中央支撐腳）",
-      "Womba 大 4 人座（高椅背）",
-      "Mochi 3 人座（塑膠腳粒）",
-      "Bombi 大 4 人座（牛奶白）"
+      "Ranch 3 人座皮沙發",
+      "Womba 大 4 人座",
+      "Mochi 3 人座",
+      "Bombi 大 4 人座"
     ],
     "answer": 0,
     "tip": "Ranch＝胡桃棕＋低椅背＋美背＋中央支撐腳。",
@@ -2766,11 +2765,11 @@ const QUESTIONS = [
     "id": "n28",
     "cat": "product",
     "tag": "皮革厚度・最厚到最薄",
-    "q": "下列 11 月新品的半苯染牛皮厚度由「厚到薄」排列，何者正確？",
+    "q": "下列 11 月新品的半苯染牛皮厚度由「厚到薄」排列，何者正確？（不附數字提示！）",
     "options": [
-      "Hugo / Lun / Aura / Ranch / Womba (1.4–1.6mm) ＞ Muse (1.0–1.2mm) ＞ Dober (0.9–1.1mm)",
+      "Hugo / Lun / Aura / Ranch / Womba ＞ Muse ＞ Dober",
       "Dober ＞ Muse ＞ Hugo",
-      "全部都是 1.4–1.6mm",
+      "全部厚度都一樣",
       "Muse ＞ Hugo ＞ Dober"
     ],
     "answer": 0,
@@ -2803,7 +2802,7 @@ const QUESTIONS = [
       "Hugo 皮沙發",
       "Aura 皮單人椅",
       "Muse 旋轉皮單人椅",
-      "Dober 皮面板凳（越南製）"
+      "Dober 皮面板凳"
     ],
     "answer": 3,
     "tip": "全場唯一越南製＝Dober 皮面板凳！",
@@ -2814,7 +2813,7 @@ const QUESTIONS = [
     "id": "n31",
     "cat": "product",
     "tag": "Bombi・背靠機關",
-    "q": "三款白色系大 4 人座布沙發中，哪一款擁有「可調式背靠（座深 62.5 cm → 79.5 cm）」功能？",
+    "q": "三款白色系大 4 人座布沙發中，哪一款擁有「可調式背靠」可以調整座深？",
     "options": [
       "Wata（雲舞白）",
       "Bombi（牛奶白）",
@@ -2830,11 +2829,11 @@ const QUESTIONS = [
     "id": "n32",
     "cat": "product",
     "tag": "Molla・高耐磨",
-    "q": "哪一款白色系大 4 人座布沙發具備「商用級高耐磨（>100,000 次）」且固定深座深達 75 cm？",
+    "q": "哪一款白色系大 4 人座布沙發具備「商用級最高耐磨」且固定座深很深？",
     "options": [
       "Wata（雲舞白）",
       "Bombi（牛奶白）",
-      "Molla（百合白，$49,990）",
+      "Molla（百合白）",
       "Mochi（3 人座）"
     ],
     "answer": 2,
@@ -2913,10 +2912,10 @@ const QUESTIONS = [
     "tag": "雙12・折扣試算",
     "q": "客人 12 月在門市買了原價 $45,000 的沙發（無加價購寢具），結帳套用「滿萬折千」與免運後，實付金額與運費分別是多少？",
     "options": [
-      "折 $4,000 → 實付 $41,000，且享滿 $40,000 免運",
+      "折 $4,000 → 實付 $41,000，免運",
       "折 $4,444 → 實付 $40,556，免運",
-      "折 $4,000 → 實付 $41,000，仍須另付運費",
-      "享 9 折 → 實付 $40,500，免運"
+      "折 $4,000 → 實付 $41,000，須另付運費",
+      "打 9 折 → 實付 $40,500，免運"
     ],
     "answer": 0,
     "tip": "12 月是「每滿萬折 1,000」＋「滿 $40,000 免運」。",
@@ -2929,10 +2928,10 @@ const QUESTIONS = [
     "tag": "送抱枕・組合排除",
     "q": "下列 4 組 12 月訂單中，哪一組「拿不到」免費抱枕（0 顆）？",
     "options": [
-      "3 人座沙發 ＋ Nora 化妝鏡（原價 $8,000）",
-      "Pluffy 3.0 電動沙發 ＋ 護腰護脊記憶床墊（原價 $28,000）",
-      "Vaasa 布單人椅 ＋ 餐桌（原價 $32,000）",
-      "1S 電動單人沙發 ＋ 餐椅（原價 $4,500）"
+      "3 人座沙發 ＋ Nora 化妝鏡",
+      "Pluffy 3.0 電動沙發 ＋ 護腰護脊記憶床墊",
+      "Vaasa 布單人椅 ＋ 餐桌",
+      "1S 電動單人沙發 ＋ 餐椅"
     ],
     "answer": 2,
     "tip": "沒買「主體沙發」，單人椅＋餐桌一樣是 0 顆！",
@@ -3009,10 +3008,10 @@ const QUESTIONS = [
     "tag": "楊謹華生日慶・日期",
     "q": "客人 12/31 晚上到新莊門市現場下單折後 $15,000，並補出示 IG 限動，要求參加「楊謹華生日慶」送飛機枕。應如何處理？",
     "options": [
-      "婉拒說明活動已於 12/30(三) 閉店止結束，逾時恕不補發",
-      "因為還在最後延長 1/6 內，可以照送",
-      "先幫忙手動補填折扣碼即可",
-      "請客人回家改用官網下單再補送"
+      "婉拒，活動已於 12/30(三) 閉店止結束",
+      "仍在最後延長內，可以照送",
+      "先手動補填折扣碼即可",
+      "請客人改用官網下單再補送"
     ],
     "answer": 0,
     "tip": "楊謹華生日慶只到 12/30(三) 閉店止！最後延長 12/31–1/6 沒有它。",
@@ -3103,7 +3102,7 @@ const QUESTIONS = [
     "cat": "product",
     "qtype": "配對選品",
     "tag": "全系列選品・毛孩耐磨",
-    "q": "客人想要「布面超耐磨（>100,000 次）」的新品，下列哪一組兩款都符合這個商用級耐磨標準？",
+    "q": "客人想要布面「超耐磨（商用級）」的 11 月新品，下列哪一組兩款都符合？",
     "options": [
       "Mellow 布單人椅 ＆ Molla 大 4 人座布沙發",
       "Bombi 大 4 人座 ＆ Kumo 模組沙發",
@@ -3119,9 +3118,9 @@ const QUESTIONS = [
     "cat": "product",
     "qtype": "數字計算",
     "tag": "布料耐磨排行",
-    "q": "將三款白色大 4 人座布沙發「Wata、Bombi、Molla」依照布料耐磨次數由「低到高」排序，何者正確？",
+    "q": "將三款白色大 4 人座布沙發「Wata、Bombi、Molla」依照布料耐磨係數由「低到高」排序，何者正確？（不附轉數提示！）",
     "options": [
-      "Bombi (>15,000) ＜ Wata (>65,000) ＜ Molla (>100,000)",
+      "Bombi ＜ Wata ＜ Molla",
       "Wata ＜ Bombi ＜ Molla",
       "Molla ＜ Wata ＜ Bombi",
       "Bombi ＜ Molla ＜ Wata"
@@ -3183,11 +3182,11 @@ const QUESTIONS = [
     "cat": "product",
     "qtype": "配對選品",
     "tag": "防呆・西曬客廳",
-    "q": "客人客廳有一整面大片落地窗、下午西曬強烈，想買 11 月白色系大 4 人座布沙發，下列哪一款「光色牢度 >5」最適合推薦？",
+    "q": "客人客廳有一整面大片落地窗、下午西曬強烈，想買 11 月白色系大 4 人座布沙發，哪一款最耐曬不易褪色？",
     "options": [
-      "Wata 棉花糖大 4 人座（雲舞白，314 cm，光色牢度 >5）",
-      "Kumo 模組布沙發（光色牢度 2–3）",
-      "Bombi 大 4 人座（耐磨僅 >15,000）",
+      "Wata 棉花糖大 4 人座（雲舞白）",
+      "Kumo 模組布沙發",
+      "Bombi 大 4 人座（牛奶白）",
       "Sella 吧台椅"
     ],
     "answer": 0,
@@ -3247,12 +3246,12 @@ const QUESTIONS = [
     "cat": "product",
     "qtype": "配對選品",
     "tag": "全系列選品・深坐盤腿",
-    "q": "客人超愛「盤腿坐在沙發上追劇」，需要超深座感（≥70 cm）。11 月新品中哪兩款最符合？",
+    "q": "客人超愛「盤腿坐在沙發上追劇」，需要超深座感。11 月新品中哪兩款最符合？",
     "options": [
-      "Bombi（可調背靠最高達 79.5 cm）＆ Molla（座深 75 cm）",
-      "Ranch（座深 54 cm）＆ Lun（座深 57 cm）",
-      "Mochi（座深 62.5 cm）＆ Lun（座深 57 cm）",
-      "Dober（深 35 cm）＆ Sella（深 32 cm）"
+      "Bombi ＆ Molla",
+      "Ranch ＆ Lun",
+      "Mochi ＆ Lun",
+      "Dober ＆ Sella"
     ],
     "answer": 0,
     "tip": "盤腿超深雙王：Bombi（調到 79.5 cm）＆ Molla（固定 75 cm）。",
@@ -3263,12 +3262,12 @@ const QUESTIONS = [
     "cat": "product",
     "qtype": "跨款比較",
     "tag": "腳凳價格總比較",
-    "q": "11 月新品中有多款可加購「腳凳」，請問「最貴」與「最便宜」的腳凳分別是哪一款？",
+    "q": "11 月新品有多款可加購「腳凳」，請問「最貴」與「最便宜」的腳凳分別是哪一款？（不附價格提示！）",
     "options": [
-      "最貴：Kumo 布腳凳 ($23,990)｜最便宜：Wata 布腳凳 ($8,990)",
-      "最貴：Aura 皮腳凳 ($12,990)｜最便宜：Mellow 布腳凳 ($9,990)",
-      "最貴：Molla 布腳凳 ($11,990)｜最便宜：Wata 布腳凳 ($8,990)",
-      "所有腳凳統一售價 $9,990"
+      "最貴：Kumo 布腳凳｜最便宜：Wata 布腳凳",
+      "最貴：Aura 皮腳凳｜最便宜：Mellow 布腳凳",
+      "最貴：Molla 布腳凳｜最便宜：Wata 布腳凳",
+      "所有腳凳統一售價相同"
     ],
     "answer": 0,
     "tip": "腳凳價：Kumo 23,990 ＞ Aura 12,990 ＞ Molla 11,990 ＞ Mellow 9,990 ＞ Wata 8,990。",
@@ -3289,15 +3288,399 @@ const QUESTIONS = [
     "answer": 0,
     "tip": "合規三要素：TSCA（非零甲醛）＋LWG 認證工廠（非皮）＋先量空間。",
     "explain": "B 錯在電動/零甲醛/貼牆；C 錯在把 LWG 講成皮的等級；D 錯在沒提醒先量餐桌腳內側間距！"
+  },
+  {
+    "id": "p49",
+    "cat": "promo",
+    "qtype": "情境判斷",
+    "tag": "雙12・免運門檻",
+    "q": "客人 12 月只買一張 $39,000 沙發，套用滿萬折千後實付 $36,000（無其他商品）。請問這筆訂單是否免運？",
+    "options": [
+      "不免運（未達 $40,000 門檻）",
+      "免運（沙發一律免運）",
+      "折前快滿 4 萬可免費通融",
+      "加購一顆枕頭就免運"
+    ],
+    "answer": 0,
+    "tip": "滿 $40,000 才免運（泡芙 3.0 例外本身免運）。",
+    "explain": "12 月免運門檻為 $40,000，本單實付與原價皆未達 $40,000，故一般情況不免運。"
+  },
+  {
+    "id": "p50",
+    "cat": "promo",
+    "qtype": "情境判斷",
+    "tag": "送抱枕・兩色詢問",
+    "q": "客人問：「送的抱枕我可以不要，直接折現金 $999 扣掉嗎？或加價換另一款高單價抱枕？」正確回答是？",
+    "options": [
+      "不可以折現，也不可以加價換購其他款抱枕",
+      "可以折抵 $999 現金",
+      "可以補差價換購任意官網抱枕",
+      "可以折成免運券"
+    ],
+    "answer": 0,
+    "tip": "贈品抱枕：不可折現、不可加價換購他款。",
+    "explain": "活動規定明確禁止折現或加價換購其他抱枕，僅可在倉庫有現貨時更換活動款顏色。"
+  },
+  {
+    "id": "p51",
+    "cat": "promo",
+    "qtype": "防呆陷阱",
+    "tag": "送抱枕・庫存口徑",
+    "q": "如果某一間門市遇到客人指定的抱枕顏色倉庫快沒貨了，夥伴該怎麼做？",
+    "options": [
+      "當場查現貨確認，有貨才換、沒貨就不接受指定，且不可自行宣告活動「送完了」",
+      "直接貼公告說本活動已提前送完",
+      "先口頭答應「應該有」，下個月再想辦法",
+      "自己去官網抓類似款代替"
+    ],
+    "answer": 0,
+    "tip": "查現貨再承諾；門市絕不自行宣告「送完了」。",
+    "explain": "對外宣傳統一為隨機出貨，想指定顏色一定要現場查有貨；是否提前停止由行銷部統一公告。"
+  },
+  {
+    "id": "p52",
+    "cat": "promo",
+    "qtype": "情境判斷",
+    "tag": "送抱枕・沙發類型",
+    "q": "客人買了一張「Pluffy 3.0 泡芙延展電動沙發」加上一張茶几，請問是否符合 12 月送抱枕資格？",
+    "options": [
+      "符合，電動沙發含 3.0 都算主體沙發",
+      "不符合，3.0 不參加任何活動",
+      "不符合，只有固定沙發才算",
+      "只有買 L 型才算"
+    ],
+    "answer": 0,
+    "tip": "3.0 不參加滿額折，但「算主體沙發」可觸發送抱枕！",
+    "explain": "超容易混淆的雙軌規則！泡芙 3.0 不參加滿萬折千，但在「買沙發送抱枕」活動正表裡算主體沙發，搭配茶几可送 1 顆。"
+  },
+  {
+    "id": "p53",
+    "cat": "promo",
+    "qtype": "數字計算",
+    "tag": "雙12・滿10萬門檻",
+    "q": "客人 12 月買了全屋家具合計 $100,000（無排除加價購品），套用最優惠的 12 月主檔期方案後，應付金額是多少？",
+    "options": [
+      "$90,000",
+      "$88,000",
+      "$88,890",
+      "$91,000"
+    ],
+    "answer": 0,
+    "tip": "12 月滿 10 萬＝打 9 折（$90,000）；88 折是 11 月！",
+    "explain": "12 月主檔期是「滿 10 萬 9 折」，所以 $100,000 × 0.9＝$90,000，且免運！$88,000 是 11 月的 88 折陷阱。"
+  },
+  {
+    "id": "p54",
+    "cat": "promo",
+    "qtype": "SOP 流程",
+    "tag": "楊謹華生日慶・Reels",
+    "q": "客人要轉發 IG 限動參加「楊謹華生日慶」，問要轉哪一支影片？",
+    "options": [
+      "品牌置頂三篇 Reels 中，右邊兩篇有楊謹華入鏡的影片任選一支",
+      "必須把三篇置頂全部轉發才算",
+      "隨便轉發一則限動即可",
+      "一定要拍自己跟沙發的合照"
+    ],
+    "answer": 0,
+    "tip": "轉發「置頂三篇 Reels 右邊兩篇」任一支＋雙標註！",
+    "explain": "置頂三篇中右邊兩篇有楊謹華入鏡皆符合，記得同時標註 @mrlivingtw 與 @cheryllovel0ve。"
+  },
+  {
+    "id": "p55",
+    "cat": "promo",
+    "qtype": "防呆陷阱",
+    "tag": "楊謹華生日慶・保留時間",
+    "q": "客人 12/20 晚上來店，給你看他前一天發過的限動「截圖」（已經超過 24 小時消失了），這樣符合檢核嗎？",
+    "options": [
+      "符合，限動不限保留時間，截圖或現場開啟出示皆可",
+      "不符合，必須還在 24 小時顯示中",
+      "不符合，一定要發成公開貼文",
+      "必須重發一次才能核銷"
+    ],
+    "answer": 0,
+    "tip": "楊謹華限動：不限保留時間，截圖或現場開都可以。",
+    "explain": "檢核標準友善：不限保留時間，截圖或現場開皆可，重點是兩個帳號同時標註缺一不可。"
+  },
+  {
+    "id": "p56",
+    "cat": "promo",
+    "qtype": "情境判斷",
+    "tag": "小寶優居・給客人碼",
+    "q": "小寶優居客人說：「可以先把優惠折扣碼傳 LINE 給我，我回家考慮完再自己上官網結帳嗎？」正確回應是？",
+    "options": [
+      "婉拒，折扣碼僅供門市同仁內部輸入使用，不可提供給客人",
+      "直接傳給他方便成交",
+      "只傳滿萬折千那組就好",
+      "給他楊謹華那組代替"
+    ],
+    "answer": 0,
+    "tip": "小寶優居三組折扣碼皆僅供門市輸入，絕不外傳！",
+    "explain": "防止折扣碼截圖外流給非合作客濫用，必須貼標籤＋由門市手動輸入。"
+  },
+  {
+    "id": "p57",
+    "cat": "promo",
+    "qtype": "跨款比較",
+    "tag": "12月活動・期限比較",
+    "q": "以下哪一項活動的結束時間「最早」？",
+    "options": [
+      "楊謹華生日慶（滿萬送飛機枕）",
+      "雙 12 / 年終最後優惠（含最後延長）",
+      "小寶優居「成家禮遇」",
+      "買床墊送涼感枕（常態）"
+    ],
+    "answer": 0,
+    "tip": "楊謹華 12/30 結束 → 主檔期最後延長 1/6 → 小寶優居 2027/12/31。",
+    "explain": "楊謹華生日慶只到 2026/12/30(三) 閉店止；主檔期最後延長到 2027/1/6(三)；小寶優居一路到 2027/12/31。"
+  },
+  {
+    "id": "p58",
+    "cat": "promo",
+    "qtype": "情境判斷",
+    "tag": "送抱枕・床架區分",
+    "q": "客人買了一張沙發＋一張一般實木雙人床架（$22,000），另一位客人買了一張沙發＋一張寄賣兒童床架（$28,000）。兩人各拿幾顆抱枕？",
+    "options": [
+      "第一位 1 顆；第二位 0 顆",
+      "第一位 1 顆；第二位 2 顆",
+      "兩人都是 0 顆",
+      "兩人都是 2 顆"
+    ],
+    "answer": 0,
+    "tip": "一般床架算家具；寄賣兒童床架「不算」！",
+    "explain": "所有聯名寄賣商品（含寄賣兒童床架、升降桌、Backbone、Levana、格蕾）都不算可加購家具；一般床架 $22,000 未滿 $25,000 → 送 1 顆。"
+  },
+  {
+    "id": "p59",
+    "cat": "promo",
+    "qtype": "SOP 流程",
+    "tag": "送抱枕・活動標籤",
+    "q": "為什麼抱枕改色一定要「先加指定色 → 重新計算 → 再刪預設色」，不能先刪預設色？",
+    "options": [
+      "先刪可能讓系統掉活動標籤，導致認不出免費贈品",
+      "先加比較省電腦記憶體",
+      "規定只是習慣而已，其實先刪也可以",
+      "系統不允許刪除任何預設商品"
+    ],
+    "answer": 0,
+    "tip": "先加後刪 → 鎖住系統活動標籤不掉優惠！",
+    "explain": "系統靠訂單上有這筆贈品去掛上活動標籤，先加指定色並重新計算確認標籤掛好，再移除預設色最穩妥。"
+  },
+  {
+    "id": "p60",
+    "cat": "promo",
+    "qtype": "反向除錯",
+    "tag": "常態活動・組合檢查",
+    "q": "關於目前進行中的常態活動，下列哪一句說法是「正確」的？",
+    "options": [
+      "全款式枕頭可以不同款「任選」買一送一",
+      "買任一款減壓床墊只有雙人特大才送枕頭",
+      "燈飾單件 65 折後，滿萬還可以再折千",
+      "絕版品出清一律 5 折"
+    ],
+    "answer": 0,
+    "tip": "枕頭任選買 1 送 1；減壓床墊全尺寸送涼感枕；燈飾 65 折不再享其他優惠。",
+    "explain": "B 錯在全尺寸都送；C 錯在燈飾不再享其他優惠；D 錯在絕版品是部分 8 折或 9 折。"
+  },
+  {
+    "id": "n49",
+    "cat": "product",
+    "qtype": "配對選品",
+    "tag": "寬度選品・220cm內真皮",
+    "q": "客人客廳電視牆到邊櫃剛好只剩「約 220 cm」寬，想放一張三人真皮沙發而且不要太滿、留一點呼吸感。最推薦哪一款？",
+    "options": [
+      "Lun 3 人座",
+      "Hugo 大 4 人座",
+      "Womba 大 4 人座",
+      "Molla 大 4 人座"
+    ],
+    "answer": 0,
+    "tip": "小客廳真皮 3 人座寬度：Lun 208 ＜ Womba 210 ＜ Hugo 216 ＜ Ranch 220。",
+    "explain": "220 cm 空間放 Lun（寬 208 cm、離地 19 cm、$59,990）最剛好俐落，左右還能留餘裕不壓迫。"
+  },
+  {
+    "id": "n50",
+    "cat": "product",
+    "qtype": "配對選品",
+    "tag": "寬度選品・300cm大沙發",
+    "q": "客人家裡是超寬大客廳（牆寬 380 cm），想要一張「超過 300 cm 的白色大四人布沙發」，下列哪兩款寬度符合？",
+    "options": [
+      "Wata ＆ Molla",
+      "Mochi ＆ Lun",
+      "Bombi ＆ Ranch",
+      "Aura ＆ Mellow"
+    ],
+    "answer": 0,
+    "tip": "破 300 cm 白色大 4 人：Wata (314 cm) ＆ Molla (300 cm)（Bombi 是 290）。",
+    "explain": "Wata 寬 314 cm（最寬、光牢度 >5）、Molla 寬 300 cm（商用耐磨 >100,000）；Bombi 是 290 cm 差一點。"
+  },
+  {
+    "id": "n51",
+    "cat": "product",
+    "qtype": "配對選品",
+    "tag": "情境選品・不擋背開放式",
+    "q": "客人家裡是「客餐廳開放式格局」，沙發要放正中央不想擋住視線、又希望背面好看。最適合推薦哪一款？",
+    "options": [
+      "Ranch 3 人座皮沙發",
+      "Aura 皮單人椅",
+      "Molla 大 4 人座",
+      "Dober 皮面板凳"
+    ],
+    "answer": 0,
+    "tip": "不擋背＋開放式美背 → Ranch（低椅背＋美背＋中央支撐腳）。",
+    "explain": "Ranch 主打低椅背＋美背設計，背面露出一樣優雅不遮擋採光視線。"
+  },
+  {
+    "id": "n52",
+    "cat": "product",
+    "qtype": "配對選品",
+    "tag": "情境選品・幾乎貼牆電動",
+    "q": "客人客廳不大、不想在沙發後面留 15～20 cm 尷尬縫隙，想找「幾乎可以靠牆（零靠牆）」的電動沙發，下列哪組最符合？",
+    "options": [
+      "Ele 象耳 ／ 泡芙 3.0",
+      "Aura ／ Mellow",
+      "Astor 貼完全零縫",
+      "Hugo ／ Womba"
+    ],
+    "answer": 0,
+    "tip": "零靠牆主力：Ele（零靠牆前滑）、泡芙 3.0（離牆約 1 cm）、泡芙 2.0（2–3 cm）。",
+    "explain": "Ele 與泡芙 3.0 幾乎不用留後方縫隙（Astor 椅背會後倒，要留約 4 cm；Aura/Mellow 則是手動壓桿非電動）。"
+  },
+  {
+    "id": "n53",
+    "cat": "product",
+    "qtype": "防呆陷阱",
+    "tag": "電動沙發・電機與軸承",
+    "q": "關於自家「Astor 三人電動沙發」的電機與軸承配置，下列哪一項完全正確？",
+    "options": [
+      "德國 OKIN 電機 ＋ 日本 KOYO 軸承（馬達保固 2 年）",
+      "日本 Kinyo 馬達 ＋ 美國 LEG 鐵架（保固 5 年）",
+      "Remacro 電機 ＋ 德國 OKIN 軸承（保固 5 年）",
+      "手動壓桿，沒有馬達"
+    ],
+    "answer": 0,
+    "tip": "Astor＝德國 OKIN 電機＋日本 KOYO 軸承（不是 Kinyo！），保固 2 年。",
+    "explain": "Kinyo 是台灣家電品牌，跟沙發無關！Astor 配的是德國 OKIN 電機＋日本 KOYO（光洋精工）軸承，馬達保固 2 年。"
+  },
+  {
+    "id": "n54",
+    "cat": "product",
+    "qtype": "防呆陷阱",
+    "tag": "Astor・布款養貓",
+    "q": "有養貓的客人看上「Astor 三人布電動沙發（麥芽米）」，問說這款是不是貓抓布、防不防潑水？正確回答是？",
+    "options": [
+      "不是貓抓布、也不防潑水，養貓建議改看貓抓布電動款",
+      "是貓抓布且完全防水",
+      "不是貓抓布，但有防潑水塗層",
+      "只要選麥芽米色就防貓抓"
+    ],
+    "answer": 0,
+    "tip": "Astor 麥芽米布款：非貓抓布、不防潑水！",
+    "explain": "Astor 內部深入話術明確標示：布款不是貓抓布也不防潑水，養貓客人應引導到貓抓布電動沙發。"
+  },
+  {
+    "id": "n55",
+    "cat": "product",
+    "qtype": "跨款比較",
+    "tag": "電動電機保固對照",
+    "q": "下列哪一組電動沙發的「電機品牌與保固年限」配對完全正確？",
+    "options": [
+      "泡芙 3.0：Remacro（2 年）｜泡芙 2.0 / Ele：德國 OKIN（5 年）｜Astor：德國 OKIN（2 年）",
+      "泡芙 3.0 / 2.0 / Ele / Astor 全部都是德國 OKIN 保固 5 年",
+      "泡芙 3.0 是德國 OKIN 保固 5 年；Ele 是 Remacro 保固 2 年",
+      "Astor 是美國 LEG 電機保固 5 年"
+    ],
+    "answer": 0,
+    "tip": "3.0＝Remacro 2年｜2.0 & Ele＝OKIN 5年｜Astor＝OKIN 2年。",
+    "explain": "這組超容易講混，一定記牢：只有泡芙 2.0 與 Ele 的 OKIN 電機保固 5 年；泡芙 3.0 是 Remacro 2 年；Astor 是 OKIN 2 年。"
+  },
+  {
+    "id": "n56",
+    "cat": "product",
+    "qtype": "配對選品",
+    "tag": "情境選品・寬度與茶几",
+    "q": "客人買了一張寬 160 cm 的餐桌，想在下面塞一張「無椅背皮面板凳」，選購時最關鍵要幫他確認什麼？",
+    "options": [
+      "確認餐桌腳「內側間距」是否放得進 Dober（寬 140 cm）",
+      "確認家裡有沒有 110V 插座",
+      "確認天花板高度是否超過 280 cm",
+      "確認家裡地板是不是磁磚"
+    ],
+    "answer": 0,
+    "tip": "桌寬 160 ≠ 桌腳內距 160！必量「桌腳內側間距」能否進 Dober 140 cm。",
+    "explain": "很多餐桌腳會往內縮，外寬 160 cm 的桌子內側可能不到 140 cm，推進不去就尷尬了！"
+  },
+  {
+    "id": "n57",
+    "cat": "product",
+    "qtype": "防呆陷阱",
+    "tag": "材質知識・泡棉迷思",
+    "q": "客人問你：「泡棉密度越高，代表沙發坐起來一定越硬對嗎？」正確回應是？",
+    "options": [
+      "不一定，密度是指用料紮實度（重量），軟硬是看配方，高密度也可以做得很軟",
+      "對，密度越高就一定越硬",
+      "對，我們全系列每款都是 32.5 密度",
+      "錯，密度越低反而越硬"
+    ],
+    "answer": 0,
+    "tip": "密度＝紮實度（不易塌）≠ 軟硬（軟硬看配方）。",
+    "explain": "內部培訓卡特別標註三大禁句：別說「每款都是 32.5」「密度高就是硬」「保證不會塌」。"
+  },
+  {
+    "id": "n58",
+    "cat": "product",
+    "qtype": "防呆陷阱",
+    "tag": "材質知識・實木拼板",
+    "q": "客人指著餐桌問：「為什麼不是一整塊原木，要一條一條拼起來（實木拼板）？是不是偷工減料？」最好的專業回答是？",
+    "options": [
+      "不是偷工減料，因為單塊木頭寬度超過約 15 cm 就容易受濕度影響開裂，直拼反而更穩固耐用",
+      "因為整塊木頭比較便宜所以沒用",
+      "那其實是塑膠貼皮假裝的",
+      "拼板永遠保證絕對不會裂"
+    ],
+    "answer": 0,
+    "tip": "單塊木頭寬 ＞15 cm 易裂 → 實木直拼更穩定！",
+    "explain": "懂得解釋「15 cm 開裂物理特性」，客人立刻覺得你很專業又誠實（也別說永遠不會裂）。"
+  },
+  {
+    "id": "n59",
+    "cat": "product",
+    "qtype": "防呆陷阱",
+    "tag": "材質知識・貓抓布清潔",
+    "q": "下列哪一種清潔方式，會破壞「科技貓抓布」的防潑水保護層，應該提醒客人避免？",
+    "options": [
+      "吸塵器開強力模式，或用酒精／清潔劑／水柱沖洗",
+      "用一般除塵滾輪輕輕滾除灰塵",
+      "打翻液體後立刻用紙巾輕輕吸乾",
+      "用擰乾的濕毛巾輕拭表面"
+    ],
+    "answer": 0,
+    "tip": "貓抓布禁忌：吸塵器勿開強力、禁酒精／清潔劑／水柱沖洗。",
+    "explain": "日常用滾輪或溫和吸塵就好；大片髒污請找專業到府清洗，切勿自行猛刷或噴酒精。"
+  },
+  {
+    "id": "n60",
+    "cat": "product",
+    "qtype": "防呆陷阱",
+    "tag": "材質知識・嫘縈弱點",
+    "q": "像 Kumo 模組布沙發含有 18%「嫘縈（Rayon / 人造絲）」，清潔保養上最需要提醒客人什麼？",
+    "options": [
+      "濕強度很差，碰水或受潮後用力拉扯易斷裂，不可隨便水洗",
+      "超耐高溫，可以直接丟烘衣機",
+      "100% 完全防水，拿水柱沖沒問題",
+      "可以每天拿濕菜瓜布用力刷洗"
+    ],
+    "answer": 0,
+    "tip": "嫘縈罩門＝濕強度極差，碰水勿用力拉扯或水洗！",
+    "explain": "嫘縈原料雖是天然木漿，優點柔軟有光澤，但遇水後纖維強度大幅下降，清潔要特別溫柔。"
   }
 ];
 
-    const ROUND_SIZE = 20;
-    const STORAGE_KEY = 'mrliving_exam_nordic_96_v3';
+    const ROUND_SIZE = 10;
+    const STORAGE_KEY = 'mrliving_exam_nordic_120_v4';
     let state = {
       view: 'quiz',
       layout: 'focus',
-      mode: 'mixed20',   // 'mixed20' | 'promo20' | 'product20' | 'wrong'
+      mode: 'mixed10',   // 'mixed10' | 'promo10' | 'product10' | 'wrong'
       topic: 'all',
       kbTopic: 'all',
       matTopic: 'all',
@@ -3315,7 +3698,7 @@ const QUESTIONS = [
 
     function loadProgress() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mrliving_exam_nordic_72_v1');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mrliving_exam_nordic_96_v3');
         if (!raw) return;
         const p = JSON.parse(raw);
         if (Array.isArray(p.wrongIds)) state.wrongIds = new Set(p.wrongIds);
@@ -3359,9 +3742,9 @@ const QUESTIONS = [
       const promoPool = QUESTIONS.filter(q => q.cat === 'promo');
       const prodPool = QUESTIONS.filter(q => q.cat === 'product');
       let picked = [];
-      if (state.mode === 'mixed20') picked = shuffle([...smartPick(promoPool, 10), ...smartPick(prodPool, 10)]);
-      else if (state.mode === 'promo20') picked = smartPick(promoPool, ROUND_SIZE);
-      else if (state.mode === 'product20') picked = smartPick(prodPool, ROUND_SIZE);
+      if (state.mode === 'mixed10') picked = shuffle([...smartPick(promoPool, 5), ...smartPick(prodPool, 5)]);
+      else if (state.mode === 'promo10') picked = smartPick(promoPool, ROUND_SIZE);
+      else if (state.mode === 'product10') picked = smartPick(prodPool, ROUND_SIZE);
       else if (state.mode === 'wrong') picked = shuffle(QUESTIONS.filter(q => state.wrongIds.has(q.id)));
 
       return picked.map((q, idx) => {
@@ -3466,15 +3849,15 @@ const QUESTIONS = [
         : `<strong>已作答 ${answered} / ${total} 題</strong>`;
       document.getElementById('pool-hint').textContent = state.submitted
         ? '紅色為答錯／未答，綠色為答對'
-        : (state.layout === 'focus' ? `第 ${state.cursor + 1} 題 · 可用鍵盤 1–4 / A–D 作答` : '一題 5 分，智慧優先出未看過／錯題');
+        : (state.layout === 'focus' ? `第 ${state.cursor + 1} 題 · 可用鍵盤 1–4 / A–D 作答` : '一題 10 分，智慧優先出未看過／錯題');
 
       const fill = document.getElementById('progress-bar');
       fill.style.width = `${state.submitted ? 100 : pct}%`;
       fill.classList.toggle('done', allRight);
 
       document.getElementById('footer-status').textContent = state.submitted
-        ? '錯題已經排在最上面！看完再抽一組 20 題衝 100 分。'
-        : (remaining === 0 ? '全部答完了，馬上交卷算分！' : `還有 ${remaining} 題未作答（一題 5 分）`);
+        ? '錯題已經排在最上面！看完再抽一組 10 題衝 100 分。'
+        : (remaining === 0 ? '全部答完了，馬上交卷算分！' : `還有 ${remaining} 題未作答（一題 10 分）`);
 
       const dots = document.getElementById('jump-dots');
       dots.innerHTML = '';
@@ -3505,7 +3888,7 @@ const QUESTIONS = [
       card.className = 'card q-card' + (isCorrect ? ' is-ok' : isWrong ? ' is-bad' : '');
 
       const chipHtml = isCorrect
-        ? '<span class="status-pill ok">✓ 答對 +5</span>'
+        ? '<span class="status-pill ok">✓ 答對 +10</span>'
         : isWrong
           ? `<span class="status-pill bad">${chosen === undefined ? '未作答 0' : '✕ 答錯 0'}</span>`
           : (!state.seenIds.has(item.id) ? '<span class="status-pill new">新題</span>' : '');
@@ -3658,7 +4041,7 @@ const QUESTIONS = [
       const is20 = total === ROUND_SIZE;
       const wrongItems = state.displayOrder.filter(it => state.answers[it.id] !== it.renderedAnswer);
       const correct = total - wrongItems.length;
-      const score = is20 ? correct * 5 : Math.round((correct / total) * 100);
+      const score = is20 ? correct * 10 : Math.round((correct / total) * 100);
       const passed = score === 100;
 
       const stats = {
@@ -3673,16 +4056,16 @@ const QUESTIONS = [
       panel.className = `card result-card ${passed ? 'pass' : 'miss'}`;
       const stamp = document.getElementById('result-stamp');
       stamp.className = `stamp ${passed ? 'pass' : 'miss'}`;
-      stamp.textContent = passed ? '★ 100 分通關 · $1,000 到手' : `距離滿分還差 ${wrongItems.length} 題（-${wrongItems.length * (is20 ? 5 : Math.round(100/total))} 分）`;
+      stamp.textContent = passed ? '★ 100 分通關 · $1,000 到手' : `距離滿分還差 ${wrongItems.length} 題（-${wrongItems.length * (is20 ? 10 : Math.round(100/total))} 分）`;
 
       const scoreEl = document.getElementById('result-score');
       scoreEl.textContent = score;
       scoreEl.className = `score-big tabular ${passed ? 'pass' : 'miss'}`;
       document.getElementById('result-fraction').textContent = is20
-        ? `答對 ${correct} / 20 題（一題 5 分）`
+        ? `答對 ${correct} / 10 題（一題 10 分）`
         : `答對 ${correct} / ${total} 題`;
       document.getElementById('result-comment').textContent = passed
-        ? `連續滿分 ${state.streak100} 次！建議再抽一組 20 題新變形，保持滿分手感。`
+        ? `連續滿分 ${state.streak100} 次！建議再抽一組 10 題新變形，保持滿分手感。`
         : '所有錯題已經幫你自動排在最上方！看完粗線體「必背口訣」後立刻重練錯題。';
 
       const bd = document.getElementById('category-breakdown');
@@ -3751,13 +4134,13 @@ const QUESTIONS = [
       });
 
       const total = state.items.length;
-      const score = total === ROUND_SIZE ? correct * 5 : Math.round((correct / total) * 100);
+      const score = total === ROUND_SIZE ? correct * 10 : Math.round((correct / total) * 100);
       if (score === 100 && total >= ROUND_SIZE) state.streak100++;
       else if (score < 100) state.streak100 = 0;
 
       const now = new Date();
       const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
-      const modeMap = { mixed20: '模擬', promo20: '活動', product20: '新品', wrong: '錯題' };
+      const modeMap = { mixed10: '模擬', promo10: '活動', product10: '新品', wrong: '錯題' };
       state.history.unshift({ date: dateStr, score, mode: modeMap[state.mode] || '測驗' });
       state.history = state.history.slice(0, 6);
 
@@ -3828,7 +4211,7 @@ const QUESTIONS = [
     document.getElementById('tab-kb').addEventListener('click', () => setView('kb'));
     document.getElementById('tab-mat').addEventListener('click', () => setView('mat'));
     document.getElementById('mat-to-kb-btn').addEventListener('click', () => setView('kb'));
-    document.getElementById('mat-to-quiz-btn').addEventListener('click', () => { setView('quiz'); startRound('mixed20'); });
+    document.getElementById('mat-to-quiz-btn').addEventListener('click', () => { setView('quiz'); startRound('mixed10'); });
     document.querySelectorAll('.mat-btn').forEach(btn => btn.addEventListener('click', () => {
       state.matTopic = btn.dataset.mat;
       document.querySelectorAll('.mat-btn').forEach(b => b.classList.toggle('active', b === btn));
@@ -3837,7 +4220,7 @@ const QUESTIONS = [
     document.getElementById('mat-search').addEventListener('input', filterMat);
     document.getElementById('mat-clear').addEventListener('click', () => { document.getElementById('mat-search').value = ''; filterMat(); });
     document.getElementById('kb-to-notes-btn').addEventListener('click', () => setView('notes'));
-    document.getElementById('kb-to-quiz-btn').addEventListener('click', () => { setView('quiz'); startRound('mixed20'); });
+    document.getElementById('kb-to-quiz-btn').addEventListener('click', () => { setView('quiz'); startRound('mixed10'); });
     document.querySelectorAll('.kb-btn').forEach(btn => btn.addEventListener('click', () => {
       state.kbTopic = btn.dataset.kb;
       document.querySelectorAll('.kb-btn').forEach(b => b.classList.toggle('active', b === btn));
@@ -3845,7 +4228,7 @@ const QUESTIONS = [
     }));
     document.getElementById('kb-search').addEventListener('input', filterKb);
     document.getElementById('kb-clear').addEventListener('click', () => { document.getElementById('kb-search').value = ''; filterKb(); });
-    document.getElementById('notes-to-quiz-btn').addEventListener('click', () => { setView('quiz'); startRound('mixed20'); });
+    document.getElementById('notes-to-quiz-btn').addEventListener('click', () => { setView('quiz'); startRound('mixed10'); });
     document.getElementById('layout-focus').addEventListener('click', () => setLayout('focus'));
     document.getElementById('layout-list').addEventListener('click', () => setLayout('list'));
     document.getElementById('new-round-btn').addEventListener('click', () => startRound(state.mode));
@@ -3857,21 +4240,21 @@ const QUESTIONS = [
     }));
     document.getElementById('submit-btn').addEventListener('click', submitQuiz);
     document.getElementById('retry-wrong-btn').addEventListener('click', () => startRound('wrong'));
-    document.getElementById('retry-new-btn').addEventListener('click', () => startRound(state.mode === 'wrong' ? 'mixed20' : state.mode));
-    document.getElementById('back-all-btn').addEventListener('click', () => startRound('mixed20'));
+    document.getElementById('retry-new-btn').addEventListener('click', () => startRound(state.mode === 'wrong' ? 'mixed10' : state.mode));
+    document.getElementById('back-all-btn').addEventListener('click', () => startRound('mixed10'));
     document.getElementById('note-search').addEventListener('input', filterNotes);
     document.getElementById('note-clear').addEventListener('click', () => { document.getElementById('note-search').value = ''; filterNotes(); });
     document.getElementById('reset-mastery-btn').addEventListener('click', () => {
       if (!confirm('確定要清除所有錯題、掌握度、連滿次數與成績紀錄？')) return;
       state.wrongIds.clear(); state.masteredIds.clear(); state.seenIds.clear();
       state.streak100 = 0; state.history = [];
-      saveProgress(); startRound('mixed20');
+      saveProgress(); startRound('mixed10');
     });
 
     loadProgress();
     setView('quiz');
     setLayout('focus');
-    startRound('mixed20');
+    startRound('mixed10');
   </script>
 </body>
 </html>
