@@ -576,7 +576,7 @@
       }
       .nav-bar > .seg {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         width: 100%;
       }
       .nav-bar > .seg .seg-btn {
@@ -938,6 +938,17 @@
         border-radius: 15px;
       }
     }
+
+    /* Ensure 4-tab bar stays neat on narrow phones */
+    @media (max-width: 639px) {
+      .nav-bar > .seg {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .nav-bar > .seg .seg-btn {
+        font-size: 12.5px;
+        padding: 8px 4px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -973,9 +984,10 @@
 
       <div class="nav-bar">
         <div class="seg" role="tablist">
-          <button id="tab-quiz" class="seg-btn active" type="button">刷題測驗</button>
-          <button id="tab-notes" class="seg-btn" type="button">複習整理</button>
-          <button id="tab-kb" class="seg-btn" type="button">小知識庫</button>
+          <button id="tab-quiz" class="seg-btn active" type="button">刷題</button>
+          <button id="tab-notes" class="seg-btn" type="button">複習</button>
+          <button id="tab-kb" class="seg-btn" type="button">指標</button>
+          <button id="tab-mat" class="seg-btn" type="button">材質學</button>
         </div>
         <div id="quiz-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <div class="seg" role="tablist">
@@ -1447,6 +1459,182 @@
       <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding-top:4px;">
         <button id="kb-to-notes-btn" class="ghost-btn" type="button">看速查總整理</button>
         <button id="kb-to-quiz-btn" class="primary-btn" type="button">觀念通了，馬上刷 20 題！</button>
+      </div>
+    </section>
+
+
+    <!-- MATERIAL ENCYCLOPEDIA VIEW (Fabrics, Leather, Sofa Structure, Hardware, Wood) -->
+    <section id="mat-view" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card search-box">
+        <div class="search-row">
+          <input id="mat-search" class="search-input" type="search" placeholder="查材質或結構（例如：嫘縈、貓抓布、泡棉、OKIN、Remacro、蛇簧、零靠牆、白橡木…）" />
+          <button id="mat-clear" class="ghost-btn" type="button">清除</button>
+        </div>
+        <div class="topic-pills" role="tablist" aria-label="材質分類">
+          <button data-mat="all" class="mat-btn topic-btn active" type="button">全部材質</button>
+          <button data-mat="fabric" class="mat-btn topic-btn" type="button">布料與牛皮</button>
+          <button data-mat="sofa-struct" class="mat-btn topic-btn" type="button">沙發結構・五金・電機</button>
+          <button data-mat="wood" class="mat-btn topic-btn" type="button">家具實木與板材</button>
+        </div>
+      </div>
+
+      <!-- SECTION 1: FABRICS & LEATHER -->
+      <div class="card notes-card mat-section" data-mat="fabric">
+        <h2>一、布料與牛皮組成｜搞懂材質本體</h2>
+        <div class="study-grid two-col">
+          <div class="mini-card mat-item">
+            <div class="mini-head"><span class="mini-title">棉（Cotton）</span><span class="mini-price">天然植物・種子纖維</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge pro">優點</span><span>親膚柔軟、吸濕透氣、不易產生靜電、較不易起毛球。</span></div>
+              <div class="kv-row"><span class="kv-badge err">缺點</span><span>超愛吸水怕潮濕（台灣易發霉）、易皺、易縮水變形。</span></div>
+              <div class="kv-row"><span class="kv-badge feat">常出現</span><span>常與聚酯或亞麻混紡（如 <strong>Kumo</strong> 含 62% 棉）。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card mat-item">
+            <div class="mini-head"><span class="mini-title">亞麻（Linen）</span><span class="mini-price">天然植物・莖纖維</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge pro">優點</span><span>散熱極快夏天超涼、天然纖維中最強韌、自帶北歐竹節紋理。</span></div>
+              <div class="kv-row"><span class="kv-badge err">缺點</span><span>純麻手感偏粗略刺、<strong>超級容易皺</strong>（坐久易留摺痕）。</span></div>
+              <div class="kv-row"><span class="kv-badge feat">常出現</span><span><strong>Mochi</strong>（7% 亞麻）、<strong>Kumo</strong>（20% 亞麻）。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card mat-item">
+            <div class="mini-head"><span class="mini-title">嫘縈（Rayon / 人造絲）</span><span class="mini-price">再生纖維・半合成</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge mat">來源</span><span>原料是天然木漿／棉短絨，經化學溶解重組抽絲，兼顧透氣與滑順光澤。</span></div>
+              <div class="kv-row"><span class="kv-badge err">最大罩門</span><span><strong>濕強度極差！</strong>碰水或受潮後用力拉扯極易斷裂破洞，易縮水、<strong>不可隨便水洗</strong>。</span></div>
+              <div class="kv-row"><span class="kv-badge feat">常出現</span><span>通常做混紡增加柔軟光澤（如 <strong>Kumo</strong> 含 18% 嫘縈）。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card mat-item">
+            <div class="mini-head"><span class="mini-title">聚酯纖維（Polyester）</span><span class="mini-price">合成纖維・石油聚合</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge pro">優點</span><span>分子緊密、<strong>高耐磨、抗皺不縮水、吸水率低好清潔</strong>、壽命長 CP 值高。</span></div>
+              <div class="kv-row"><span class="kv-badge err">缺點</span><span>透氣感略遜天然棉麻、較易有靜電與吸附灰塵；部分織法易起毛球。</span></div>
+              <div class="kv-row"><span class="kv-badge feat">常出現</span><span><strong>Mellow / Molla / Wata</strong>（100% 聚酯）、<strong>Mochi</strong>（93%）、科技貓抓布底材。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card mat-item" style="grid-column: 1 / -1;">
+            <div class="mini-head"><span class="mini-title">科技貓抓布（超細纖維高密度織法）</span><span class="mini-price">耐磨 32,000＋</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge feat">為什麼耐抓</span><span>底材多為聚酯纖維，利用<strong>超細纖維高密度織法讓貓爪「勾不進去」</strong>（不是鐵布！）。來源為葡萄牙 40 年以上品牌布商（<strong>別說「葡萄牙製造」</strong>）。</span></div>
+              <div class="kv-row"><span class="kv-badge mat">數據對比</span><span>貓抓布 <code>32,000</code>（起球 4、歐盟 REACH）｜米麻布 <code>40,000</code>（透氣但<strong>怕貓爪勾</strong>！）｜緹花布 <code>15,000+</code>。</span></div>
+              <div class="kv-row"><span class="kv-badge pro">正確清潔</span><span>滾輪／吸塵器（<strong>勿開強力模式</strong>）除塵；打翻先用紙巾輕吸，再用擰乾毛巾輕拭，<strong>禁酒精、清潔劑、水柱沖洗</strong>。</span></div>
+              <div class="kv-row"><span class="kv-badge err">三大禁句</span><span>❌ 貓抓不壞（用力抓仍有痕）｜❌ 完全防水｜❌ 保證坐 10 年｜❌ 葡萄牙製造。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card mat-item" style="grid-column: 1 / -1;">
+            <div class="mini-head"><span class="mini-title">牛皮家族完整分級（層次 × 塗飾 × 怎麼講）</span><span class="mini-price">看毛孔＋保護層</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge mat">層次差別</span><span><strong>頭層牛皮</strong>：最上層最結實，看得到天然毛孔與紋理｜<strong>二層皮</strong>：底下那層，須加厚塗料較不透氣。</span></div>
+              <div class="kv-row"><span class="kv-badge feat">塗飾工藝</span><span><strong>苯染</strong>（染透無塗料，最自然但最怕水）｜<strong>半苯染</strong>（染透＋薄保護層，更好照顧）｜<strong>磨砂</strong>（表面磨出霧面細絨，較怕髒）。</span></div>
+              <div class="kv-row"><span class="kv-badge scene">自家皮色</span><span><strong>琥珀棕</strong>（半苯染 <code>1.0–1.2 mm</code> 滑順）｜<strong>晨霧灰</strong>（半苯染磨砂 <code>1.2–1.4 mm</code> 細絨）｜<strong>斑鳩灰</strong>（半苯染 <code>1.4–1.6 mm</code>，Hugo / Lun / Aura）。</span></div>
+              <div class="kv-row"><span class="kv-badge err">三區界線</span><span><strong>✅ 可講可寫</strong>：頭層、半苯染、皮厚、保養｜<strong>⚠️ 只講不要寫</strong>：LWG 稽核製革廠、LV 也有同名「斑鳩灰」｜<strong>❌ 不要講</strong>：跟 LV 同張皮、這張皮有 LWG 認證、皮不怕水、都是義大利皮。</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: SOFA STRUCTURE, FOAM, HARDWARE, MOTORS, ZERO-WALL -->
+      <div class="card notes-card mat-section" data-mat="sofa-struct">
+        <h2>二、沙發剖開長什麼樣？結構 × 泡棉 × 五金 × 電機</h2>
+        <div class="study-grid two-col">
+          <div class="mini-card mat-item" style="grid-column: 1 / -1;">
+            <div class="mini-head"><span class="mini-title">沙發由外到內 5 層結構</span><span class="mini-price">決定坐感與壽命</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge feat">① 表層</span><span>表布（聚酯/棉麻/貓抓布）或半苯染頭層牛皮 → 決定觸感、透氣、耐磨與清潔難易度。</span></div>
+              <div class="kv-row"><span class="kv-badge feat">② 舒適層</span><span>羽絨／羽毛／絲棉 → 剛坐下去那層「軟軟蓬蓬的包覆感」（偶爾拍一拍恢復蓬鬆）。</span></div>
+              <div class="kv-row"><span class="kv-badge mat">③ 緩衝層</span><span>中高密度泡棉 或 獨立筒（袋裝彈簧）→ 決定軟硬回彈、撐不撐得住身體重量。</span></div>
+              <div class="kv-row"><span class="kv-badge mat">④ 底座支撐</span><span>S 型蛇形彈簧／彈性繃帶 → 鋪在骨架上方，負責整張沙發的下盤承重。</span></div>
+              <div class="kv-row"><span class="kv-badge pro">⑤ 骨架五金</span><span>實木骨架（大框＋夾板補強角）＋鐵件／卡榫（如 V 字螃蟹夾卡榫）→ 沙發的地基與關節。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card mat-item">
+            <div class="mini-head"><span class="mini-title">泡棉密度（kg/m³）</span><span class="mini-price">≠ 越重越硬！</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge feat">怎麼懂</span><span>長寬高各 1 公尺那一大塊泡棉有多重。<strong>重＝用料紮實較不易塌</strong>，軟硬則是看配方（高密度也能做得軟！）。</span></div>
+              <div class="kv-row"><span class="kv-badge mat">分級</span><span><code>&lt;20</code> 低密度（便宜款）｜<code>20–30</code> 中密度｜<code>30–35</code> <strong>中高密度（天天坐適合）</strong>｜<code>35+</code> 高密度。</span></div>
+              <div class="kv-row"><span class="kv-badge scene">自家資料</span><span>官網明確標示 <code>32 kg/m³</code>：<strong>Bryant、Nico、Conner</strong>；泡芙／貓抓布標「中高密度泡棉」。</span></div>
+              <div class="kv-row"><span class="kv-badge err">禁句</span><span>❌ 每款都是 32.5｜❌ 密度高就是硬｜❌ 保證不會塌。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card mat-item">
+            <div class="mini-head"><span class="mini-title">蛇形彈簧 vs 繃帶 vs 獨立筒</span><span class="mini-price">位置與體感不同</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge pro">S 型蛇簧</span><span>高碳鋼彎成 S 形鋪<strong>底座</strong>，支撐紮實、回彈持久、省空間。</span></div>
+              <div class="kv-row"><span class="kv-badge mat">彈性繃帶</span><span>交叉織帶拉在<strong>底座／背靠</strong>，成本低重量輕，缺點久了易疲乏鬆弛。</span></div>
+              <div class="kv-row"><span class="kv-badge feat">獨立筒</span><span>袋裝彈簧放<strong>坐墊內</strong>，單點獨立受壓、Q 彈服貼低噪音（如 <strong>Kumo、Womba</strong>），記得偶爾換位置坐避免單側先累。</span></div>
+              <div class="kv-row"><span class="kv-badge scene">檢查骨架</span><span>現場抬沙發一角約 10cm，對角跟著離地＝骨架夠紮實不易扭曲！</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card mat-item">
+            <div class="mini-head"><span class="mini-title">電動沙發電機 ＆ 鐵架 ＆ 保固</span><span class="mini-price">心臟＋骨骼</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge pro">泡芙 3.0</span><span><strong>Remacro 電機</strong>（全球鐵架銷量第一；延展測 <code>25,000</code> 次、座位前滑）｜<strong>保固 2 年</strong>。</span></div>
+              <div class="kv-row"><span class="kv-badge pro">泡芙 2.0 / Ele</span><span><strong>德國 OKIN 電機＋美國百年 LEG 禮恩派鐵架</strong>（待機僅 <code>0.21W</code>）｜<strong>電機保固 5 年</strong>。</span></div>
+              <div class="kv-row"><span class="kv-badge mat">Astor</span><span><strong>德國 OKIN 電機</strong>｜<strong>馬達保固 2 年</strong>。</span></div>
+              <div class="kv-row"><span class="kv-badge err">禁句</span><span>❌ 3.0 是德國電機｜❌ 3.0 保固 5 年｜❌ 保證用 22 年｜❌ 完全沒聲音。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card mat-item">
+            <div class="mini-head"><span class="mini-title">零靠牆到底要留幾公分？</span><span class="mini-price">後面省、前面留！</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge mat">一般電動</span><span>椅背直接往後倒，後面常要留 <strong><code>15～20 cm</code></strong> 尷尬黑縫。</span></div>
+              <div class="kv-row"><span class="kv-badge pro">自家各款</span><span><strong>泡芙 3.0</strong>：離牆約 <code>1 cm</code>（深 <code>110→146</code>）｜<strong>泡芙 2.0</strong>：<code>2～3 cm</code>（<code>112→160</code>）｜<strong>Ele</strong>：零靠牆（<code>106→163</code>）｜<strong>Astor</strong>：<code>4 cm</code>（<code>103→162</code>）。</span></div>
+              <div class="kv-row"><span class="kv-badge scene">必量 3 數</span><span><strong>展開後深度</strong>＋<strong>前面走道（留約 60 cm）</strong>＋<strong>茶几會不會卡到</strong>＋插座在哪側。</span></div>
+              <div class="kv-row"><span class="kv-badge err">禁句</span><span>❌ 完全貼牆沒關係（建議留縫防頭枕磨牆）｜❌ 前面也不用留。</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 3: FURNITURE SOLID WOOD, VENEER, BOARD -->
+      <div class="card notes-card mat-section" data-mat="wood">
+        <h2>三、家具（桌／櫃／椅）實木 × 貼皮 × 板材</h2>
+        <div class="study-grid two-col">
+          <div class="mini-card mat-item">
+            <div class="mini-head"><span class="mini-title">實木 vs 拼板 vs 實木貼皮</span><span class="mini-price">為何不是整塊木？</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge pro">實木</span><span>天然整木直接做，看得到年輪與木結（如桌腳、櫃腳）。</span></div>
+              <div class="kv-row"><span class="kv-badge feat">實木拼板</span><span>一條條實木「直拼」成大片——因為<strong>單塊木頭超過 <code>15 cm</code> 寬就容易裂開！</strong></span></div>
+              <div class="kv-row"><span class="kv-badge mat">實木貼皮</span><span>板材外貼一層<strong>天然木皮</strong>（不是印刷假紋），穩定較不易裂、價格也合理。</span></div>
+              <div class="kv-row"><span class="kv-badge err">禁句</span><span>❌ 沒查就說全實木｜❌ 零甲醛｜❌ 永遠不會裂。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card mat-item">
+            <div class="mini-head"><span class="mini-title">4 種實木硬度排行（詹氏硬度）</span><span class="mini-price">數字越大越硬</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge pro">1,350</span><span><strong>白橡木</strong>：最常用、山形紋理明顯（Sella 原木色、Dober 框）。</span></div>
+              <div class="kv-row"><span class="kv-badge pro">1,320</span><span><strong>梣木</strong>：跟白橡幾乎一樣硬、紋理清楚（Hugo / Lun / Ranch / Sella 黑）。</span></div>
+              <div class="kv-row"><span class="kv-badge mat">960</span><span><strong>橡膠木</strong>：常拿來做椅腳。</span></div>
+              <div class="kv-row"><span class="kv-badge err">540</span><span><strong>黃楊木</strong>：較軟好上色，赤栗棕家具常用（<strong>別說跟白橡一樣硬！</strong>）。</span></div>
+            </div>
+          </div>
+
+          <div class="mini-card mat-item" style="grid-column: 1 / -1;">
+            <div class="mini-head"><span class="mini-title">實木與貼皮保養｜防客訴重點</span><span class="mini-price">人為誤用不保固</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-badge err">嚴禁溶劑</span><span><strong>酒精、消毒水、化學清潔劑、熱水</strong>絕對禁用（會破壞塗漆保護層，人為誤用恕不保固）。</span></div>
+              <div class="kv-row"><span class="kv-badge scene">日常防護</span><span>木面有天然毛細孔會吸水，<strong>冰／熱物件必用隔熱墊</strong>，潑水立刻擦乾；建議通風並搭配除濕，避免過濕膨脹或過乾開裂。</span></div>
+              <div class="kv-row"><span class="kv-badge mat">天然特徵</span><span>漸變色差、拼板色差、木結、虎斑紋與<strong>礦物黑線</strong>皆為天然實木正常印記，非瑕疵裂痕。</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding-top:4px;">
+        <button id="mat-to-kb-btn" class="ghost-btn" type="button">去看指標與認證</button>
+        <button id="mat-to-quiz-btn" class="primary-btn" type="button">學完了，馬上刷 20 題！</button>
       </div>
     </section>
 
@@ -3054,6 +3242,7 @@ const QUESTIONS = [
       mode: 'mixed20',   // 'mixed20' | 'promo20' | 'product20' | 'wrong'
       topic: 'all',
       kbTopic: 'all',
+      matTopic: 'all',
       items: [],
       displayOrder: [],  // sorted wrong-first after submit
       answers: {},
@@ -3157,9 +3346,11 @@ const QUESTIONS = [
       document.getElementById('quiz-controls').classList.toggle('hidden', v !== 'quiz');
       document.getElementById('notes-view').classList.toggle('hidden', v !== 'notes');
       document.getElementById('kb-view').classList.toggle('hidden', v !== 'kb');
+      document.getElementById('mat-view').classList.toggle('hidden', v !== 'mat');
       document.getElementById('tab-quiz').classList.toggle('active', v === 'quiz');
       document.getElementById('tab-notes').classList.toggle('active', v === 'notes');
       document.getElementById('tab-kb').classList.toggle('active', v === 'kb');
+      document.getElementById('tab-mat').classList.toggle('active', v === 'mat');
     }
 
     function filterKb() {
@@ -3534,6 +3725,23 @@ const QUESTIONS = [
       });
     }
 
+
+    function filterMat() {
+      const kw = document.getElementById('mat-search').value.trim().toLowerCase();
+      document.querySelectorAll('.mat-section').forEach(sec => {
+        const okTopic = state.matTopic === 'all' || sec.dataset.mat === state.matTopic;
+        if (!okTopic) { sec.classList.add('hidden'); return; }
+        const items = sec.querySelectorAll('.mat-item');
+        let anyVisible = false;
+        items.forEach(el => {
+          const hit = !kw || el.textContent.toLowerCase().includes(kw);
+          el.classList.toggle('hidden', !hit);
+          if (hit) anyVisible = true;
+        });
+        sec.classList.toggle('hidden', kw && !anyVisible);
+      });
+    }
+
     function renderAll() {
       updateHeader();
       renderResults();
@@ -3560,6 +3768,16 @@ const QUESTIONS = [
     document.getElementById('tab-quiz').addEventListener('click', () => setView('quiz'));
     document.getElementById('tab-notes').addEventListener('click', () => setView('notes'));
     document.getElementById('tab-kb').addEventListener('click', () => setView('kb'));
+    document.getElementById('tab-mat').addEventListener('click', () => setView('mat'));
+    document.getElementById('mat-to-kb-btn').addEventListener('click', () => setView('kb'));
+    document.getElementById('mat-to-quiz-btn').addEventListener('click', () => { setView('quiz'); startRound('mixed20'); });
+    document.querySelectorAll('.mat-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.matTopic = btn.dataset.mat;
+      document.querySelectorAll('.mat-btn').forEach(b => b.classList.toggle('active', b === btn));
+      filterMat();
+    }));
+    document.getElementById('mat-search').addEventListener('input', filterMat);
+    document.getElementById('mat-clear').addEventListener('click', () => { document.getElementById('mat-search').value = ''; filterMat(); });
     document.getElementById('kb-to-notes-btn').addEventListener('click', () => setView('notes'));
     document.getElementById('kb-to-quiz-btn').addEventListener('click', () => { setView('quiz'); startRound('mixed20'); });
     document.querySelectorAll('.kb-btn').forEach(btn => btn.addEventListener('click', () => {
