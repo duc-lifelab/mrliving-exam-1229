@@ -45,7 +45,8 @@ function home() {
   page('門市培訓', `${nx ? `<button class="next" data-go="${nx[0]}"><span class="b"><small>${esc(nx[1])}</small><b>${esc(nx[2])}</b></span>${ic.go}</button>` : ''}
     ${z('#/newbie', 'user', '新人', `七天照順序學，完成 ${n}／${PLAN.length}`, n / PLAN.length * 100)}
     ${z('#/product', 'sofa', '產品資訊', `依類別查，每月新品也在這裡`, pm.reduce((a, m) => a + stat(m).p, 0) / pm.length)}
-    ${z('#/company', 'film', '公司內部培訓', `影片課和重點整理，${COURSES.length} 門`, COURSES.reduce((a, c) => a + Course.pct(c), 0) / COURSES.length)}`);
+    ${z('#/company', 'film', '公司內部培訓', `影片課和重點整理，${COURSES.length} 門`, COURSES.reduce((a, c) => a + Course.pct(c), 0) / COURSES.length)}
+    <p class="links"><a href="${esc(APP_CONFIG.tool)}">門市接待小工具</a>${window.signOut ? '<button data-out>登出</button>' : ''}</p>`);
 }
 function newbie() {
   page('新人', `<p class="lead">每天讀一個單元，讀完就考。</p>${PLAN.map(d => { const ok = d.m ? isDone(d.m) : passed(), n = d.day.replace('Day ', ''); return d.m ? row(`#/unit/${d.m.id}/newbie`, esc(name(d.m)), esc(d.focus), `<span class="day ${ok ? 'ok' : ''}">${ok ? ic.ok : `第<em>${n}</em>天`}</span>`) : `<button class="vcard" data-quiz="newbie"><span class="day ${ok ? 'ok' : ''}">${ok ? ic.ok : `第<em>${n}</em>天`}</span><span class="b"><b>新人綜合考</b><small>五個單元混著考，目標 100 分</small></span>${ic.go}</button>` }).join('')}`, { back: '#/' });
@@ -53,7 +54,7 @@ function newbie() {
 const cardHit = (c, k) => [c.title, c.tag, c.priceOrSpec, c.tip, ...(c.rows || []).map(r => r.badge + r.text)].join(' ').toLowerCase().includes(k);
 /* 示意圖：data/images.js 用「重點卡 id」或「標題開頭」對應 */
 const IMG = window.ML_IMAGES || {}, IMK = Object.keys(IMG).filter(k => !/-card-\d+$/.test(k));
-const figs = (id, t = '') => { const k = id && IMG[id] ? id : IMK.find(k => t.replace(/^[^\p{L}\p{N}]+/u, '').startsWith(k)), L = IMG[k]; return L ? `<div class="figs ${L.length === 1 ? 'one' : ''}">${L.map((i, n) => `<button class="fig" data-fig="${esc(k)}" data-at="${n}" aria-label="放大看：${esc(i.caption)}"><img loading="lazy" src="${esc(i.src)}" width="${i.w}" height="${i.h}" alt=""><span>${esc(i.caption)}</span></button>`).join('')}</div>` : '' };
+const figs = (id, t = '') => { const k = id && IMG[id] ? id : IMK.find(k => t.replace(/^[^\p{L}\p{N}]+/u, '').startsWith(k)), L = IMG[k]; return L ? `<div class="figs ${L.length === 1 ? 'one' : ''}">${L.map((i, n) => `<button class="fig" data-fig="${esc(k)}" data-at="${n}" aria-label="放大看：${esc(i.caption)}"><img loading="lazy" src="${asset(i.src.replace('assets/', ''))}" width="${i.w}" height="${i.h}" alt=""><span>${esc(i.caption)}</span></button>`).join('')}</div>` : '' };
 const kcard = (c, from = '', open = false) => `<details class="kc" ${open ? 'open' : ''}><summary><span class="b"><b>${esc(c.title)}</b><small>${esc(from || c.priceOrSpec || c.tag)}</small></span>${ic.down}</summary><div class="kv">${figs(c.id, c.title)}${(c.rows || []).map(r => `<div class="r ${esc(r.kind)}"><b class="k">${esc(r.badge)}</b>${esc(r.text)}</div>`).join('')}${c.tip ? `<div class="tip">${esc(c.tip.replace(/^💬\s*/, ''))}</div>` : ''}</div></details>`;
 const searchBox = ph => `<div class="search">${ic.find}<input type="search" id="q" placeholder="${ph}" aria-label="${ph}" autocomplete="off" enterkeyhint="search"></div>`;
 /* 注音還在選字時不要更新畫面 */
@@ -62,7 +63,7 @@ function product() {
   const r = m => row(`#/unit/${m.id}/product`, esc(name(m)), m.cards?.length ? `${m.cards.length} 張重點卡・${m.questions.length} 題` : `複習總表・${m.questions.length} 題`, '', isDone(m) ? '<span class="tag ok">讀過</span>' : '');
   const list = `<h2 class="sec">依類別</h2>${mods('newbie').map(r).join('')}<h2 class="sec">每月新品與檔期</h2>${mods('monthly').map(r).join('')}<h2 class="sec">桃園店限定</h2>${mods('taoyuan').map(r).join('')}<p class="lead">其他門市不用讀，也不會考到。</p>`;
   page('產品資訊', `${searchBox('找產品、材質，例如 泡芙')}<div id="r">${list}</div>`, { back: '#/' });
-  onType($('#q'), k => { if (!k) return void ($('#r').innerHTML = list); const h = HUB.modules.flatMap(m => (m.cards || []).filter(c => cardHit(c, k)).map(c => [c, m])); $('#r').innerHTML = h.length ? h.slice(0, 40).map(([c, m]) => kcard(c, name(m))).join('') : '<p class="empty">重點卡裡沒有這個詞，換個說法試試。</p>' });
+  onType($('#q'), k => { if (!k) return void ($('#r').innerHTML = list); const h = HUB.modules.flatMap(m => (m.cards || []).filter(c => cardHit(c, k)).map(c => [c, m])); $('#r').innerHTML = h.length ? h.slice(0, 40).map(([c, m]) => { const L = Lesson.has(m.id), i = L ? L.findIndex(l => l.id === c.id) : -1; return i < 0 ? kcard(c, name(m)) : row(`#/lesson/${m.id}/${i}/product`, esc(L[i].t), esc(name(m))) }).join('') : '<p class="empty">重點卡裡沒有這個詞，換個說法試試。</p>' });
 }
 function company() {
   page('公司內部培訓', COURSES.map(c => `<button class="vc" data-go="#/course/${c.id}"><div class="im">${ic.film}<img src="https://i.ytimg.com/vi/${c.yt}/hqdefault.jpg" alt="" onerror="this.remove()"><span>${Course.long(c.dur)}</span></div><div class="tx"><b>${esc(c.title)}</b><small>${esc(c.sub)}</small><small>${c.parts.length} 個單元，看完 ${Course.rec(c.id).done.length}／${c.list.length} 段</small>${pg(Course.pct(c))}</div></button>`).join(''), { back: '#/' });
@@ -76,12 +77,23 @@ function blocks(html) {
 const bcard = i => i.note ? `<li>${i.note}</li>` : `<details class="kc"><summary><span class="b"><b>${esc(i.t)}</b><small>${esc(i.s)}</small></span>${ic.down}</summary><div class="kv">${figs('', i.t)}${i.rows.map(([b, h, e]) => `<div class="r ${e}"><b class="k">${esc(b)}</b>${h}</div>`).join('')}</div></details>`;
 const bsec = s => { const n = s.items.filter(i => i.note), m = s.items.filter(i => !i.note); return `${n.length ? `<section class="card ${s.red ? 'warn' : ''}"><h2>${esc(s.t)}</h2><ul>${n.map(bcard).join('')}</ul></section>` : `<h2 class="sec">${esc(s.t)}</h2>`}${m.map(bcard).join('')}` };
 function unit(id, from = 'product') {
-  const m = HUB.getModule(id); if (!m) return location.replace('#/'); const s = m.summary, tags = [...new Set((m.cards || []).map(c => c.tag))], f = s?.faces;
+  const m = HUB.getModule(id); if (!m) return location.replace('#/'); const LS = Lesson.has(id), s = m.summary, tags = [...new Set((m.cards || []).map(c => c.tag))], f = s?.faces;
+  if (LS) return page(name(m), `${s ? `<section class="card"><p class="say">${esc(s.oneLiner)}</p></section>` : ''}<div class="ll">${LS.map((l, i) => `<button data-go="#/lesson/${id}/${i}/${from}">${Lesson.img(l.cover, '', i > 3)}<span><small>第 ${i + 1} 課${P.read.has(l.id) ? '　讀過' : ''}</small><b>${esc(l.t)}</b></span></button>`).join('')}</div>${s?.redFlags?.length ? `<section class="card warn"><h2>千萬別這樣說</h2><ul>${s.redFlags.map(r => `<li>${esc(r.replace(/^❌\s*/, ''))}</li>`).join('')}</ul></section>` : ''}`,
+    { back: from === 'newbie' ? '#/newbie' : '#/product', bar: `<button class="btn main grow" data-quiz="${id}">考這個單元</button>` });
   page(name(m), `${s ? `<section class="card"><p class="say">${esc(s.oneLiner)}</p><p class="an">${esc(s.analogy)}</p>${f ? [['功能', f.func], ['情感', f.emo], ['經濟', f.econ]].map(([a, b]) => `<div class="face"><b>${a}</b><span>${esc(b)}</span></div>`).join('') : ''}</section>` : ''}
     ${s?.redFlags?.length ? `<section class="card warn"><h2>千萬別這樣說</h2><ul>${s.redFlags.map(r => `<li>${esc(r.replace(/^❌\s*/, ''))}</li>`).join('')}</ul></section>` : ''}
     ${m.cards?.length ? `<h2 class="sec">重點卡</h2><div class="filters">${['全部', ...tags].map((t, i) => `<button class="chip ${i ? '' : 'on'}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div><div id="cs">${m.cards.map(c => kcard(c)).join('')}</div>` : ''}${blocks(m.legacyHtml).map(bsec).join('')}`,
     { back: from === 'newbie' ? '#/newbie' : '#/product', bar: `<button class="btn ${P.read.has(id) ? 'soft' : 'line'}" data-read="${id}">${P.read.has(id) ? ic.ok + '讀完了' : '標記讀完'}</button><button class="btn main grow" data-quiz="${id}">考這個單元</button>` });
   $$('[data-tag]').forEach(b => b.onclick = () => { $$('[data-tag]').forEach(x => x.classList.toggle('on', x === b)); $('#cs').innerHTML = m.cards.filter(c => b.dataset.tag === '全部' || c.tag === b.dataset.tag).map(c => kcard(c)).join('') });
+}
+
+/* 圖文課：按「下一課」就算讀過這一課；全部讀過，這個單元就算讀完 */
+function lesson(id, n, from = 'product') {
+  const m = HUB.getModule(id), L = m && Lesson.has(id), l = L?.[+n]; if (!l) return location.replace('#/product');
+  const c = m.cards.find(c => c.id === l.id), last = +n === L.length - 1;
+  page(l.t, `<article class="ls"><div class="cvx">${Lesson.img(l.cover, '', false)}<p>${esc(l.lead)}</p></div>${Lesson.body(l.body)}${c ? `<details class="kc"><summary><span class="b"><b>文字重點</b><small>考前複習用，寫得比較細</small></span>${ic.down}</summary><div class="kv">${(c.rows || []).map(r => `<div class="r ${esc(r.kind)}"><b class="k">${esc(r.badge)}</b>${esc(r.text)}</div>`).join('')}</div></details>` : ''}</article>`,
+    { back: `#/unit/${id}/${from}`, bar: `<button class="btn line" data-go="#/lesson/${id}/${+n - 1}/${from}" ${+n ? '' : 'disabled'}>上一課</button><button class="btn main grow" data-nl>${last ? '讀完了，去考試' : '下一課'}</button>` });
+  $('[data-nl]').onclick = e => { e.stopPropagation(); P.read.add(l.id); if (L.every(x => P.read.has(x.id))) P.read.add(id); save(); if (last) return start(id); const to = `#/lesson/${id}/${+n + 1}/${from}`; pos[to] = 0; location.hash = to };
 }
 
 /* ── 考試 ── */
@@ -143,7 +155,7 @@ let leave = null; const pos = {}; let here = null;
 function route() {
   leave?.(); leave = null; app.style.removeProperty('--cvh'); const h = location.hash || '#/', [, a = '', b, c] = h.split('/');
   const co = a === 'course' && COURSES.find(c => c.id === b);
-  if (co) leave = Course.open(co, app, { ic, esc, head }); else ({ newbie, product, company, exam, quiz, wrong, more, unit: () => unit(b, c) }[a] || home)();
+  if (co) leave = Course.open(co, app, { ic, esc, head }); else ({ newbie, product, company, exam, quiz, wrong, more, unit: () => unit(b, c), lesson: () => lesson(b, c, h.split('/')[4]) }[a] || home)();
   document.title = ($('h1')?.textContent || '') === '門市培訓' ? '門市培訓' : `${$('h1')?.textContent}｜門市培訓`; here = h; if (!co) scrollTo(0, pos[h] && a !== 'quiz' ? pos[h] : 0);
 }
 addEventListener('scroll', () => { if (here) pos[here] = scrollY }, { passive: true });
@@ -157,6 +169,7 @@ app.addEventListener('click', e => {
   else if (d.o != null) { const q = Q.list[Q.i], i = Q.i; q.pick = +d.o; quiz(); if (i < Q.list.length - 1) setTimeout(() => { if (Q && !Q.end && Q.i === i && location.hash === '#/quiz') { Q.i++; quiz(); scrollTo(0, 0) } }, 260) }
   else if (d.mv) { Q.i += +d.mv; quiz(); scrollTo(0, 0) }
   else if ('hand' in d) hand();
+  else if ('out' in d) { if (confirm('要登出嗎？接待小工具也會一起登出。')) window.signOut() }
 });
 addEventListener('hashchange', route);
 app.addEventListener('click', e => { const l = e.target.closest('a[href^="#/"]'); if (l) { e.preventDefault(); location.hash = l.getAttribute('href') } });
@@ -166,9 +179,9 @@ hot?.snapshot?.(() => ({ Q, h: location.hash })); hot?.ready ? hot.ready(boot) :
 
 /* ── 圖片放大：左右滑換張，點圖放大再滑動看細節 ── */
 const box = document.createElement('dialog'); box.className = 'lb-box'; document.body.append(box);
-function zoom(k, at) {
-  const L = IMG[k]; if (!L) return;
-  box.innerHTML = `<div class="lbh"><b></b><button aria-label="關閉">${ic.x}</button></div><div class="lbs">${L.map(i => `<div class="lbi"><img src="${esc(i.src)}" alt="${esc(i.caption)}"></div>`).join('')}</div>`;
+function zoom(L, at) {
+  if (!L) return;
+  box.innerHTML = `<div class="lbh"><b></b><button aria-label="關閉">${ic.x}</button></div><div class="lbs">${L.map(i => `<div class="lbi"><img src="${i.url || asset(i.src.replace('assets/', ''))}" alt="${esc(i.caption)}"></div>`).join('')}</div>`;
   const s = box.querySelector('.lbs'), t = box.querySelector('.lbh b'), tell = () => { const n = Math.min(L.length - 1, Math.round(s.scrollLeft / (s.clientWidth || 1))); t.textContent = L[n].caption + (L.length > 1 ? `　${n + 1}／${L.length}` : '') };
   box.showModal(); s.scrollLeft = at * s.clientWidth; tell(); s.onscroll = tell;
   box.querySelectorAll('.lbi').forEach(e => e.onclick = () => { const r = s.scrollLeft; e.classList.toggle('big'); s.scrollLeft = r });
@@ -176,4 +189,4 @@ function zoom(k, at) {
 }
 box.addEventListener('keydown', e => { const s = box.querySelector('.lbs'), d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) s.scrollBy({ left: d * s.clientWidth }) });
 addEventListener('hashchange', () => box.open && box.close());
-app.addEventListener('click', e => { const f = e.target.closest('[data-fig]'); if (f) zoom(f.dataset.fig, +f.dataset.at) });
+app.addEventListener('click', e => { const f = e.target.closest('[data-fig]'); if (f) return zoom(IMG[f.dataset.fig], +f.dataset.at); const h = e.target.closest('[data-ph]'); if (h) { const L = $$('[data-ph]'); zoom(L.map(b => ({ url: Lesson.src(b.dataset.ph), caption: b.dataset.cap })), L.indexOf(h)) } });

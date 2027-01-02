@@ -11,23 +11,13 @@
 <meta name="apple-mobile-web-app-title" content="門市培訓">
 <link rel="icon" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=20270102">
+<link rel="stylesheet" href="style.css?v=20270102b">
 </head>
 <body>
 <div id="app"><p class="empty">載入中…</p></div>
-<!-- 題庫和知識卡：直接讀現有的卡帶，不另外複製一份 -->
-<script src="data/registry.js?v=20270102"></script>
-<script src="data/reference-kb.js?v=20270102"></script>
-<script src="data/modules/core-01-materials.js?v=20270102"></script>
-<script src="data/modules/core-02-mcm.js?v=20270102"></script>
-<script src="data/modules/core-03-nordic.js?v=20270102"></script>
-<script src="data/modules/core-04-sofa.js?v=20270102"></script>
-<script src="data/modules/core-05-hero.js?v=20270102"></script>
-<script src="data/modules/monthly-2026-11.js?v=20270102"></script>
-<script src="data/modules/taoyuan-marais.js?v=20270102"></script>
-<script src="data/images.js?v=20270102"></script>
-<script src="courses.js?v=20270102"></script>
-<script src="course.js?v=20270102"></script>
-<script src="app.js?v=20270102"></script>
+<!-- 課程內容不在這裡：登入後才從私有空間讀進來（boot.js） -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js?v=20270102b"></script>
+<script src="boot.js?v=20270102b"></script>
 </body>
 </html>
