@@ -17,7 +17,7 @@ window.Course = (() => {
   /* Claude 網址不能嵌 YouTube：改成點段落就從那一秒打開 YouTube，看完自己打勾 */
   const OUT = !!window.ML_NO_EMBED || location.protocol === 'file:';
 
-  function open(c, root, { ic, esc, head }) {
+  function open(c, root, { ic, esc, head, quiz }) {
     const yt = s => `https://www.youtube.com/watch?v=${c.yt}&t=${Math.floor(s)}s`;
     /* 可以嵌影片時是按鈕，不能嵌時是真的連結 */
     const hit = (s, cls, label, inner) => OUT ? `<a class="${cls}" data-seek="${s.i}" href="${yt(s.t)}" target="_blank" rel="noopener" aria-label="${label}">${inner}</a>` : `<button class="${cls}" data-seek="${s.i}" aria-label="${label}">${inner}</button>`;
@@ -28,7 +28,7 @@ window.Course = (() => {
       <div class="cv">${OUT ? '' : '<div class="pl"><div id="yt"></div><div class="off"><span>影片載入中…</span></div></div>'}
         <div class="nowb"><div class="b"><small></small><b></b></div>${OUT ? `<a class="btn main" data-now target="_blank" rel="noopener">${ic.play}播放</a>` : ''}<button class="btn soft" data-toc>目錄</button></div>
         <div class="tl" aria-hidden="true">${c.parts.map((p, i) => `<i style="flex:${(c.parts[i + 1]?.start ?? c.dur) - p.start}"><u style="width:0"></u></i>`).join('')}</div><div style="height:8px"></div></div>
-      <div class="notes">${c.parts.map(p => `<h2 class="un">${esc(p.name)}</h2>${c.list.filter(s => s.p === p.n).map(s => `<section class="sg" data-i="${s.i}">${hit(s, 'h', `從 ${clock(s.t)} 播放：${esc(s.title)}`, `<b>${esc(s.title)}</b><span class="dn" hidden>${ic.ok}</span><span class="tm">${ic.play}${clock(s.t)}</span>`)}${window.ML_VIS?.[c.id + '/' + s.id] ? `<div class="vis">${Lesson.block(ML_VIS[c.id + '/' + s.id])}</div>` : ''}<ul>${s.pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${OUT ? `<button class="seen" data-seen="${s.i}"></button>` : ''}</section>`).join('')}`).join('')}</div>
+      <div class="notes">${c.parts.map(p => `<h2 class="un">${esc(p.name)}</h2>${c.list.filter(s => s.p === p.n).map(s => `<section class="sg" data-i="${s.i}">${hit(s, 'h', `從 ${clock(s.t)} 播放：${esc(s.title)}`, `<b>${esc(s.title)}</b><span class="dn" hidden>${ic.ok}</span><span class="tm">${ic.play}${clock(s.t)}</span>`)}${window.ML_VIS?.[c.id + '/' + s.id] ? `<div class="vis">${Lesson.block(ML_VIS[c.id + '/' + s.id])}</div>` : ''}<ul>${s.pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${OUT ? `<button class="seen" data-seen="${s.i}"></button>` : ''}</section>`).join('')}`).join('')}${quiz ? `<button class="btn main full" style="margin:24px 0 8px" data-quiz="${quiz}">看完了，做小考核</button>` : ''}</div>
     </main><button class="btn back2" data-back2 hidden>回到正在講的</button>`;
     const $ = (q, e = root) => e.querySelector(q), sg = [...root.querySelectorAll('.sg')], bars = [...root.querySelectorAll('.tl u')], cv = $('.cv');
     const size = new ResizeObserver(() => root.style.setProperty('--cvh', cv.offsetHeight + 'px')); size.observe(cv);

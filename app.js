@@ -23,6 +23,7 @@ const allQ = ids => HUB.getAllQuestions(ids ? { moduleIds: ids } : undefined);
 const badQ = () => allQ().filter(q => P.bad.has(String(q.id)));
 const stat = m => { const n = m.questions.length, g = m.questions.filter(q => P.good.has(String(q.id))).length; return { n, g, p: n ? Math.round(g / n * 100) : 0 } };
 const month = () => mods('monthly').sort((a, b) => b.id.localeCompare(a.id))[0];
+const courseQuiz = id => mods('company').find(m => m.course === id);
 const isDone = m => P.read.has(m.id) || stat(m).p >= 60;
 const PLAN = HUB.NEWBIE_PLAN.map(d => ({ ...d, m: HUB.getModule(d.moduleId) }));
 const passed = () => P.hist.some(h => h.mode === '新人' && h.score === 100);
@@ -68,8 +69,9 @@ function product() {
     for (const m of HUB.modules) { const L = Lesson.has(m.id) || []; L.forEach((l, i) => { if (Lesson.text(l).includes(k) || (m.cards || []).some(c => c.id === l.id && cardHit(c, k))) h.push(row(`#/lesson/${m.id}/${i}/product`, esc(l.t), esc(name(m)))) }); (m.cards || []).forEach(c => { if (!L.some(l => l.id === c.id) && cardHit(c, k)) h.push(kcard(c, name(m))) }) }
     $('#r').innerHTML = h.slice(0, 40).join('') || '<p class="empty">課文裡沒有這個詞，換個說法試試。</p>' });
 }
+const quizRow = id => { const m = courseQuiz(id); if (!m) return ''; const s = stat(m); return `<button class="vcard cq" data-quiz="${m.id}"><span class="b"><b>小考核</b><small>每次 10 題，${s.g ? `已答對 ${s.g}／${s.n} 題` : '考觀念，不考數字'}</small></span>${s.g === s.n ? '<span class="tag ok">過關</span>' : ''}${ic.go}</button>` };
 function company() {
-  page('公司內部培訓', COURSES.map(c => `<button class="vc" data-go="#/course/${c.id}"><div class="im">${ic.film}<img src="https://i.ytimg.com/vi/${c.yt}/hqdefault.jpg" alt="" onerror="this.remove()"><span>${Course.long(c.dur)}</span></div><div class="tx"><b>${esc(c.title)}</b><small>${esc(c.sub)}</small><small>${c.parts.length} 個單元，看完 ${Course.rec(c.id).done.length}／${c.list.length} 段</small>${pg(Course.pct(c))}</div></button>`).join(''), { back: '#/' });
+  page('公司內部培訓', COURSES.map(c => `<button class="vc" data-go="#/course/${c.id}"><div class="im">${ic.film}<img src="https://i.ytimg.com/vi/${c.yt}/hqdefault.jpg" alt="" onerror="this.remove()"><span>${Course.long(c.dur)}</span></div><div class="tx"><b>${esc(c.title)}</b><small>${esc(c.sub)}</small><small>${c.parts.length} 個單元，看完 ${Course.rec(c.id).done.length}／${c.list.length} 段</small>${pg(Course.pct(c))}</div></button>${quizRow(c.id)}`).join(''), { back: '#/' });
 }
 /* 舊的複習表、速查表是整塊 HTML，拆成一張張可以收合的卡 */
 function blocks(html) {
@@ -122,13 +124,13 @@ function start(kind) {
   const ids = kind === 'newbie' ? HUB.getNewbieIds() : kind === 'month' ? [month().id] : kind === 'all' ? HUB.getDefaultMixIds() : kind === 'mine' ? [...pool.ids] : [kind];
   const list = kind === 'bad' ? shuffle(badQ()).slice(0, 20) : kind === 'again' ? shuffle(Q.list.filter(q => q.pick !== q.right)) : draw(ids, kind === 'all' ? 20 : kind === 'mine' ? pool.n : 10);
   if (!list.length) return;
-  const label = { newbie: '新人', month: '月度', all: '混考', bad: '錯題', again: '錯題' }[kind] || '自訂';
+  const label = { newbie: '新人', month: '月度', all: '混考', bad: '錯題', again: '錯題' }[kind] || (HUB.getModule(kind)?.course ? name(HUB.getModule(kind)) : '自訂');
   Q = { label, i: 0, end: false, from: Q && kind === 'again' ? Q.from : location.hash || '#/exam', list: list.map(q => { const o = shuffle(q.options.map((t, i) => ({ t, ok: i === q.answer }))); return { ...q, opts: o.map(x => x.t), right: o.findIndex(x => x.ok), pick: null } }) };
   location.hash === '#/quiz' ? route() : location.hash = '#/quiz';
 }
 function exam() {
   const b = badQ().length, m = month(), e = (k, t, s, off) => `<button class="vcard" data-quiz="${k}" ${off ? 'disabled style="opacity:.55"' : ''}><span class="b"><b>${t}</b><small>${s}</small></span>${off ? '' : ic.go}</button>`;
-  page('考試', `${e('newbie', '新人綜合考', '五個基礎單元，10 題')}${e('month', '當月考核', `${esc(name(m))}，10 題`)}${e('all', '全部混考', '所有單元，20 題，不含桃園店限定')}${e('bad', '重考錯題', b ? `還有 ${b} 題，答對就會移除` : '目前沒有錯題', !b)}${b ? row('#/wrong', '看錯題解析', '先看懂再重考') : ''}
+  page('考試', `${e('newbie', '新人綜合考', '五個基礎單元，10 題')}${e('month', '當月考核', `${esc(name(m))}，10 題`)}${e('all', '全部混考', '所有產品單元，20 題，不含桃園店限定')}${mods('company').map(m => e(m.id, `${esc(name(m))}小考核`, '公司內部培訓，10 題')).join('')}${e('bad', '重考錯題', b ? `還有 ${b} 題，答對就會移除` : '目前沒有錯題', !b)}${b ? row('#/wrong', '看錯題解析', '先看懂再重考') : ''}
     <section class="card" style="margin-top:18px"><h2>自己選範圍</h2><div class="pick">${HUB.STAGES.flatMap(s => mods(s.id)).map(m => `<button class="chip ${pool.ids.has(m.id) ? 'on' : ''}" aria-pressed="${pool.ids.has(m.id)}" data-pick="${m.id}">${esc(name(m))}</button>`).join('')}</div><p class="lb">題數</p><div class="pick">${[10, 20, 30].map(n => `<button class="chip ${pool.n === n ? 'on' : ''}" aria-pressed="${pool.n === n}" data-n="${n}">${n} 題</button>`).join('')}</div><button class="btn main full" style="margin-top:16px" data-quiz="mine" ${pool.ids.size ? '' : 'disabled'}>${pool.ids.size ? '開始考試' : '先選至少一個單元'}</button></section>
     ${P.hist.length ? `<section class="card"><h2>最近成績</h2>${P.hist.slice(-5).reverse().map(h => `<div class="hist num"><span>${esc(h.date)}　${esc(h.mode)}，${esc(h.total)} 題</span><b>${esc(h.score)} 分</b></div>`).join('')}</section>` : ''}`, { tab: 'exam' });
 }
@@ -169,7 +171,7 @@ let leave = null; const pos = {}; let here = null;
 function route() {
   leave?.(); leave = null; app.style.removeProperty('--cvh'); const h = location.hash || '#/', [, a = '', b, c] = h.split('/');
   const co = a === 'course' && COURSES.find(c => c.id === b);
-  if (co) leave = Course.open(co, app, { ic, esc, head }); else ({ newbie, product, company, exam, quiz, wrong, more, unit: () => unit(b, c), lesson: () => lesson(b, c, h.split('/')[4]) }[a] || home)();
+  if (co) leave = Course.open(co, app, { ic, esc, head, quiz: courseQuiz(co.id)?.id }); else ({ newbie, product, company, exam, quiz, wrong, more, unit: () => unit(b, c), lesson: () => lesson(b, c, h.split('/')[4]) }[a] || home)();
   document.title = ($('h1')?.textContent || '') === '門市培訓' ? '門市培訓' : `${$('h1')?.textContent}｜門市培訓`; here = h; if (!co) scrollTo(0, pos[h] && a !== 'quiz' ? pos[h] : 0);
 }
 addEventListener('scroll', () => { if (here) pos[here] = scrollY }, { passive: true });
