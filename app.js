@@ -106,6 +106,23 @@
     return m ? m[1] : null;
   }
 
+  function openLightbox(src, caption) {
+    document.getElementById('ml-img-lightbox')?.remove();
+    const ov = document.createElement('div');
+    ov.id = 'ml-img-lightbox';
+    ov.className = 'img-lightbox';
+    ov.innerHTML = `
+      <button type="button" class="img-lightbox-close">✕ 關閉</button>
+      <img src="${esc(src)}" alt="${esc(caption)}" />
+      ${caption ? `<div class="img-lightbox-cap">${esc(caption)}</div>` : ''}
+    `;
+    const close = () => { ov.remove(); document.removeEventListener('keydown', onEsc); };
+    const onEsc = e => { if (e.key === 'Escape') close(); };
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.classList.contains('img-lightbox-close')) close(); });
+    document.addEventListener('keydown', onEsc);
+    document.body.appendChild(ov);
+  }
+
   function getModuleStats(mod) {
     const qs = mod.questions || [];
     const total = qs.length;
@@ -591,6 +608,14 @@
                       <span>${esc(r.text)}</span>
                     </div>`).join('')}
                 </div>
+                ${(c.images && c.images.length) ? `
+                  <div class="card-gallery">
+                    ${c.images.map(im => `
+                      <figure class="card-fig" data-zoom-src="${esc(im.src)}" data-zoom-cap="${esc(im.caption || c.title)}">
+                        <img src="${esc(im.src)}" alt="${esc(im.caption || c.title)}" loading="lazy" />
+                        ${im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ''}
+                      </figure>`).join('')}
+                  </div>` : ''}
                 ${c.tip ? `<div class="tip-box">${esc(c.tip)}</div>` : ''}
               </div>`).join('') || '<div class="card" style="padding:20px;text-align:center;color:var(--ink-3);">沒有符合關鍵字的重點卡</div>'}
           </div>
@@ -667,6 +692,9 @@
         state.moduleCardTag = btn.dataset.cardTag;
         renderLearnView();
       });
+    });
+    root.querySelectorAll('[data-zoom-src]').forEach(fig => {
+      fig.addEventListener('click', () => openLightbox(fig.dataset.zoomSrc, fig.dataset.zoomCap || ''));
     });
 
     // Legacy HTML search (for monthly-2026-11)
