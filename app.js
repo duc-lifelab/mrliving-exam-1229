@@ -1,1374 +1,179 @@
-(function () {
-  const HUB = window.ML_HUB;
-  if (!HUB) return;
-
-  const STORAGE_KEY = 'mrliving_training_hub_v5';
-  const LEGACY_KEYS = ['mrliving_exam_nordic_120_v4', 'mrliving_exam_nordic_96_v3'];
-
-  const state = {
-    view: 'learn', // 'learn' | 'quiz' | 'ref' | 'weak'
-    stageFilter: 'all',
-    learnSearch: '',
-    activeModuleId: null,
-    moduleCardTag: 'all',
-    moduleCardSearch: '',
-
-    // Reference tab
-    refTab: 'kb', // 'kb' | 'mat'
-    kbTopic: 'all',
-    matTopic: 'all',
-
-    // Composer & Quiz state
-    composerOpen: false,
-    selectedModuleIds: new Set(),
-    roundSize: 10,
-    activePreset: 'newbie_mix',
-    layout: 'focus', // 'focus' | 'list'
-    items: [],
-    displayOrder: [],
-    answers: {},
-    submitted: false,
-    cursor: 0,
-
-    // Persistent progress
-    seenIds: new Set(),
-    masteredIds: new Set(),
-    wrongIds: new Set(),
-    readModuleIds: new Set(),
-    customVideos: {}, // { [moduleId]: [{ title, url }] }
-    perfectStreak: 0,
-    history: []
-  };
-
-  function qKey(id) {
-    return String(id);
-  }
-
-  function loadProgress() {
-    try {
-      let raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        for (const k of LEGACY_KEYS) {
-          raw = localStorage.getItem(k);
-          if (raw) break;
-        }
-      }
-      if (!raw) return;
-      const p = JSON.parse(raw);
-      state.seenIds = new Set((p.seenIds || []).map(qKey));
-      state.masteredIds = new Set((p.masteredIds || []).map(qKey));
-      state.wrongIds = new Set((p.wrongIds || []).map(qKey));
-      state.readModuleIds = new Set(p.readModuleIds || []);
-      state.customVideos = p.customVideos || {};
-      state.perfectStreak = p.perfectStreak || 0;
-      state.history = Array.isArray(p.history) ? p.history.slice(-16) : [];
-    } catch (e) {
-      // ignore storage errors
-    }
-  }
-
-  function saveProgress() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        seenIds: [...state.seenIds],
-        masteredIds: [...state.masteredIds],
-        wrongIds: [...state.wrongIds],
-        readModuleIds: [...state.readModuleIds],
-        customVideos: state.customVideos,
-        perfectStreak: state.perfectStreak,
-        history: state.history.slice(-16)
-      }));
-    } catch (e) {
-      // ignore
-    }
-  }
-
-  function esc(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-
-  function parseYouTubeId(url) {
-    if (!url) return null;
-    const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
-    return m ? m[1] : null;
-  }
-
-  function openLightbox(src, caption) {
-    document.getElementById('ml-img-lightbox')?.remove();
-    const ov = document.createElement('div');
-    ov.id = 'ml-img-lightbox';
-    ov.className = 'img-lightbox';
-    ov.innerHTML = `
-      <button type="button" class="img-lightbox-close">✕ 關閉</button>
-      <img src="${esc(src)}" alt="${esc(caption)}" />
-      ${caption ? `<div class="img-lightbox-cap">${esc(caption)}</div>` : ''}
-    `;
-    const close = () => { ov.remove(); document.removeEventListener('keydown', onEsc); };
-    const onEsc = e => { if (e.key === 'Escape') close(); };
-    ov.addEventListener('click', e => { if (e.target === ov || e.target.classList.contains('img-lightbox-close')) close(); });
-    document.addEventListener('keydown', onEsc);
-    document.body.appendChild(ov);
-  }
-
-  function getModuleStats(mod) {
-    const qs = mod.questions || [];
-    const total = qs.length;
-    let mastered = 0;
-    let wrong = 0;
-    let seen = 0;
-    for (const q of qs) {
-      const k = qKey(q.id);
-      if (state.masteredIds.has(k)) mastered++;
-      if (state.wrongIds.has(k)) wrong++;
-      if (state.seenIds.has(k)) seen++;
-    }
-    const pct = total ? Math.round((mastered / total) * 100) : 0;
-    return { total, mastered, wrong, seen, pct };
-  }
-
-  function smartPickFromPool(pool, count) {
-    const wrong = shuffle(pool.filter(q => state.wrongIds.has(qKey(q.id))));
-    const unseen = shuffle(pool.filter(q => !state.wrongIds.has(qKey(q.id)) && !state.seenIds.has(qKey(q.id))));
-    const seenNotMastered = shuffle(pool.filter(q => !state.wrongIds.has(qKey(q.id)) && state.seenIds.has(qKey(q.id)) && !state.masteredIds.has(qKey(q.id))));
-    const mastered = shuffle(pool.filter(q => !state.wrongIds.has(qKey(q.id)) && state.masteredIds.has(qKey(q.id))));
-    return [...wrong, ...unseen, ...seenNotMastered, ...mastered].slice(0, count);
-  }
-
-  function buildWeightedSelection(moduleIds, count) {
-    const ids = [...moduleIds];
-    if (!ids.length) return [];
-    const perModPools = ids.map(id => {
-      const m = HUB.getModule(id);
-      if (!m || !m.questions || !m.questions.length) return [];
-      return m.questions.map(q => Object.assign({}, q, {
-        moduleId: m.id,
-        moduleTitle: m.shortTitle || m.title,
-        moduleBadge: m.badge,
-        storeScope: m.storeScope || 'all'
-      }));
-    }).filter(p => p.length > 0);
-
-    if (!perModPools.length) return [];
-    if (perModPools.length === 1) {
-      return smartPickFromPool(perModPools[0], count);
-    }
-
-    // Balanced draw across selected modules so every picked module is represented!
-    const baseQuota = Math.max(1, Math.floor(count / perModPools.length));
-    const picked = [];
-    const pickedKeys = new Set();
-
-    for (const pool of shuffle(perModPools)) {
-      const take = smartPickFromPool(pool, baseQuota);
-      for (const q of take) {
-        if (picked.length < count && !pickedKeys.has(qKey(q.id))) {
-          picked.push(q);
-          pickedKeys.add(qKey(q.id));
-        }
-      }
-    }
-
-    if (picked.length < count) {
-      const rest = perModPools.flat().filter(q => !pickedKeys.has(qKey(q.id)));
-      const extra = smartPickFromPool(rest, count - picked.length);
-      picked.push(...extra);
-    }
-    return shuffle(picked);
-  }
-
-  function prepareRoundItems(rawList) {
-    return rawList.map(q => {
-      const indexed = q.options.map((text, i) => ({ text, isCorrect: i === q.answer }));
-      const finalOpts = shuffle(indexed);
-      return Object.assign({}, q, {
-        idKey: qKey(q.id),
-        renderedOptions: finalOpts.map(o => o.text),
-        renderedAnswer: finalOpts.findIndex(o => o.isCorrect)
-      });
-    });
-  }
-
-  function computeDisplayOrder() {
-    if (!state.submitted) return state.items.slice();
-    const wrongs = state.items.filter(it => state.answers[it.idKey] !== it.renderedAnswer);
-    const rights = state.items.filter(it => state.answers[it.idKey] === it.renderedAnswer);
-    return [...wrongs, ...rights];
-  }
-
-  function startCustomRound(opts) {
-    const o = opts || {};
-    let picked = [];
-    if (o.wrongOnly) {
-      const all = HUB.getAllQuestions({ moduleIds: o.moduleIds || null });
-      const wrongPool = all.filter(q => state.wrongIds.has(qKey(q.id)));
-      picked = shuffle(wrongPool).slice(0, o.size || 20);
-      state.activePreset = 'wrong';
-    } else {
-      const ids = o.moduleIds ? [...o.moduleIds] : [...state.selectedModuleIds];
-      if (!ids.length) {
-        alert('請先至少勾選 1 個要考的課程模組！');
-        return;
-      }
-      state.selectedModuleIds = new Set(ids);
-      if (o.size) state.roundSize = o.size;
-      if (o.preset) state.activePreset = o.preset;
-      picked = buildWeightedSelection(ids, state.roundSize);
-    }
-
-    state.items = prepareRoundItems(picked);
-    state.answers = {};
-    state.submitted = false;
-    state.cursor = 0;
-    state.displayOrder = computeDisplayOrder();
-    setView('quiz');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function applyPreset(presetId) {
-    state.activePreset = presetId;
-    if (presetId === 'newbie_mix') {
-      state.selectedModuleIds = new Set(HUB.getNewbieIds());
-      state.roundSize = 10;
-      startCustomRound({ moduleIds: [...state.selectedModuleIds], size: 10, preset: 'newbie_mix' });
-    } else if (presetId === 'monthly_current') {
-      state.selectedModuleIds = new Set(['monthly-2026-11']);
-      state.roundSize = 10;
-      startCustomRound({ moduleIds: ['monthly-2026-11'], size: 10, preset: 'monthly_current' });
-    } else if (presetId === 'all_stores_mix') {
-      state.selectedModuleIds = new Set(HUB.getDefaultMixIds());
-      state.roundSize = 20;
-      startCustomRound({ moduleIds: [...state.selectedModuleIds], size: 20, preset: 'all_stores_mix' });
-    } else if (presetId === 'wrong') {
-      startCustomRound({ wrongOnly: true, size: 20 });
-    }
-  }
-
-  function updateHeader() {
-    const allMain = HUB.getAllQuestions({ excludeTaoyuan: true });
-    const allWithTy = HUB.getAllQuestions();
-    const total = allMain.length;
-    const masteredMain = allMain.filter(q => state.masteredIds.has(qKey(q.id))).length;
-    const seenMain = allMain.filter(q => state.seenIds.has(qKey(q.id))).length;
-    const wrongAll = allWithTy.filter(q => state.wrongIds.has(qKey(q.id))).length;
-
-    const numEl = document.getElementById('mastery-num');
-    const metaEl = document.getElementById('mastery-meta');
-    const subEl = document.getElementById('hero-sub-desc');
-    const wrongPill = document.getElementById('wrong-tab-badge');
-    const wrongPreset = document.getElementById('preset-wrong-count');
-
-    if (numEl) numEl.textContent = `${masteredMain} / ${total}`;
-    if (metaEl) metaEl.textContent = `已看 ${seenMain} · 連滿 ${state.perfectStreak}`;
-    if (subEl) {
-      const newbieCount = HUB.getAllQuestions({ moduleIds: HUB.getNewbieIds() }).length;
-      const monthlyCount = (HUB.getModule('monthly-2026-11')?.questions || []).length;
-      const tyCount = HUB.getAllQuestions({ moduleIds: HUB.getModules('taoyuan').map(m => m.id) }).length;
-      subEl.innerHTML = `全門市共 <strong>${total} 題</strong>（新人 7 天核心 ${newbieCount} 題 ＋ 月度考核 ${monthlyCount} 題），另有桃園店專屬 <strong>${tyCount} 題</strong>獨立隔離。隨時按階段讀、自由組卷考，交卷錯題自動置頂！`;
-    }
-    if (wrongPill) {
-      wrongPill.textContent = wrongAll > 0 ? `(${wrongAll})` : '';
-    }
-    if (wrongPreset) {
-      wrongPreset.textContent = wrongAll;
-    }
-  }
-
-  function setView(v) {
-    state.view = v;
-    const map = {
-      learn: 'learn-view',
-      quiz: 'quiz-view',
-      ref: 'ref-view',
-      weak: 'weak-view'
-    };
-    for (const [k, elId] of Object.entries(map)) {
-      const sec = document.getElementById(elId);
-      const tab = document.getElementById(`tab-${k}`);
-      if (sec) sec.classList.toggle('hidden', k !== v);
-      if (tab) tab.classList.toggle('active', k === v);
-    }
-    const qCtrl = document.getElementById('quiz-controls');
-    if (qCtrl) qCtrl.classList.toggle('hidden', v !== 'quiz');
-
-    if (v === 'learn') renderLearnView();
-    if (v === 'quiz') { renderComposer(); renderQuiz(); }
-    if (v === 'ref') renderRefView();
-    if (v === 'weak') renderWeakView();
-    updateHeader();
-  }
-
-  // ==================== 1. LEARN VIEW (Roadmap + Module Reader) ====================
-  function renderLearnView() {
-    const root = document.getElementById('learn-view');
-    if (!root) return;
-
-    if (state.activeModuleId) {
-      renderModuleReader(root, state.activeModuleId);
-      return;
-    }
-
-    const newbieDone = HUB.NEWBIE_PLAN.filter(s => {
-      if (s.moduleId === '__NEWBIE_EXAM__') return state.perfectStreak > 0;
-      const m = HUB.getModule(s.moduleId);
-      if (!m) return false;
-      const st = getModuleStats(m);
-      return state.readModuleIds.has(m.id) || st.pct >= 60;
-    }).length;
-
-    const kw = state.learnSearch.trim().toLowerCase();
-
-    let html = `
-      <div class="card plan-card">
-        <div class="plan-head">
-          <div>
-            <span class="hub-badge olive">新人 7 天必讀路線</span>
-            <h2 class="plan-title" style="margin-top:6px;">照表走完五大核心，基礎概念直接打通</h2>
-            <p class="hub-sub-note">點任何一天就能直接看濃縮知識卡；讀完按底部的「考這單元」，馬上驗收！</p>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-size:12px;color:var(--ink-3);">7 天完成進度</div>
-            <div class="tabular" style="font-size:20px;font-weight:700;color:var(--olive-dark);">${newbieDone} / ${HUB.NEWBIE_PLAN.length}</div>
-          </div>
-        </div>
-        <div class="plan-grid">
-          ${HUB.NEWBIE_PLAN.map(step => {
-            if (step.moduleId === '__NEWBIE_EXAM__') {
-              return `
-                <button type="button" class="plan-step exam-step" data-open-exam="newbie_mix">
-                  <div class="plan-step-top">
-                    <span class="plan-day">${esc(step.day)}</span>
-                    <span class="plan-status">🎯 滿分驗收</span>
-                  </div>
-                  <div class="plan-step-name">新人五大核心綜合考</div>
-                  <div class="plan-step-desc">${esc(step.focus)}</div>
-                </button>`;
-            }
-            const m = HUB.getModule(step.moduleId);
-            if (!m) return '';
-            const st = getModuleStats(m);
-            const isDone = state.readModuleIds.has(m.id) || st.pct >= 60;
-            return `
-              <button type="button" class="plan-step ${isDone ? 'done' : ''}" data-open-module="${esc(m.id)}">
-                <div class="plan-step-top">
-                  <span class="plan-day">${esc(step.day)}</span>
-                  <span class="plan-status tabular">${isDone ? '✓ 已讀' : `題庫 ${st.total} 題`} · 掌握 ${st.pct}%</span>
-                </div>
-                <div class="plan-step-name">${esc(m.shortTitle)}</div>
-                <div class="plan-step-desc">${esc(step.focus)}</div>
-              </button>`;
-          }).join('')}
-        </div>
-      </div>
-
-      <div class="card search-box">
-        <div class="search-row">
-          <input id="learn-search-input" class="search-input" type="search" value="${esc(state.learnSearch)}" placeholder="搜尋課程模組或關鍵字（例：陶板、Astor、Audrey、排骨架、格蕾、瑪黑…）" />
-          <button id="learn-search-clear" class="ghost-btn" type="button">清除</button>
-        </div>
-        <div class="topic-pills">
-          <button class="topic-btn ${state.stageFilter === 'all' ? 'active' : ''}" data-stage="all" type="button">全部區域</button>
-          <button class="topic-btn ${state.stageFilter === 'newbie' ? 'active' : ''}" data-stage="newbie" type="button">新人必讀（5 核心）</button>
-          <button class="topic-btn ${state.stageFilter === 'monthly' ? 'active' : ''}" data-stage="monthly" type="button">月度考核</button>
-          <button class="topic-btn ${state.stageFilter === 'taoyuan' ? 'active' : ''}" data-stage="taoyuan" type="button">桃園店專屬</button>
-        </div>
-      </div>
-    `;
-
-    for (const stage of HUB.STAGES) {
-      if (state.stageFilter !== 'all' && state.stageFilter !== stage.id) continue;
-      let mods = HUB.getModules(stage.id);
-      if (kw) {
-        mods = mods.filter(m => {
-          const hay = [
-            m.title, m.shortTitle, m.subtitle, m.summary?.oneLiner, m.summary?.analogy,
-            ...(m.summary?.redFlags || []),
-            ...(m.cards || []).map(c => c.title + ' ' + (c.tip || '') + ' ' + (c.rows || []).map(r => r.text).join(' '))
-          ].join(' ').toLowerCase();
-          return hay.includes(kw);
-        });
-      }
-      if (!mods.length) continue;
-
-      html += `
-        <div class="card stage-block ${stage.id === 'taoyuan' ? 'taoyuan-block' : ''}">
-          <div class="stage-header">
-            <div>
-              <span class="hub-badge ${stage.accent}">${esc(stage.badge)}</span>
-              <h2 style="margin-top:6px;">${esc(stage.title)}</h2>
-              <p class="hub-sub-note">${esc(stage.desc)}</p>
-            </div>
-          </div>
-          <div class="module-grid">
-            ${mods.map(m => {
-              const st = getModuleStats(m);
-              const read = state.readModuleIds.has(m.id);
-              const vidCount = (m.videos || []).length + ((state.customVideos[m.id] || []).length);
-              return `
-                <div class="module-card">
-                  <div class="module-card-top">
-                    <span class="hub-badge ${stage.accent}">${esc(m.day || m.badge)}</span>
-                    <span class="tabular" style="font-size:12px;color:var(--ink-3);">${read ? '✓ 已讀' : `約 ${m.estimatedMin || 10} 分鐘`}</span>
-                  </div>
-                  <h3 class="module-card-title">${esc(m.title)}</h3>
-                  <p class="module-card-sub">${esc(m.subtitle)}</p>
-                  <div class="module-card-meta tabular">
-                    <span>📝 ${st.total} 題</span>
-                    <span>📊 掌握 ${st.pct}%</span>
-                    ${st.wrong > 0 ? `<span style="color:var(--berry);font-weight:700;">錯題 ${st.wrong}</span>` : ''}
-                    ${vidCount > 0 ? `<span>▶️ 影片 ${vidCount}</span>` : ''}
-                  </div>
-                  <div class="dash-mini-bar"><div class="dash-mini-fill" style="width:${st.pct}%;"></div></div>
-                  <div class="module-card-actions">
-                    <button type="button" class="ghost-btn" data-open-module="${esc(m.id)}">📖 讀重點</button>
-                    <button type="button" class="primary-btn" data-quiz-module="${esc(m.id)}">🎯 考 10 題</button>
-                  </div>
-                </div>`;
-            }).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    root.innerHTML = html;
-
-    // Bind events
-    const sInput = document.getElementById('learn-search-input');
-    if (sInput) {
-      sInput.addEventListener('input', e => {
-        state.learnSearch = e.target.value;
-        renderLearnView();
-        const fresh = document.getElementById('learn-search-input');
-        if (fresh) { fresh.focus(); fresh.setSelectionRange(fresh.value.length, fresh.value.length); }
-      });
-    }
-    const sClear = document.getElementById('learn-search-clear');
-    if (sClear) sClear.addEventListener('click', () => { state.learnSearch = ''; renderLearnView(); });
-
-    root.querySelectorAll('[data-stage]').forEach(btn => {
-      btn.addEventListener('click', () => { state.stageFilter = btn.dataset.stage; renderLearnView(); });
-    });
-    root.querySelectorAll('[data-open-module]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.activeModuleId = btn.dataset.openModule;
-        state.moduleCardTag = 'all';
-        state.moduleCardSearch = '';
-        renderLearnView();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    });
-    root.querySelectorAll('[data-quiz-module]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const mid = btn.dataset.quizModule;
-        startCustomRound({ moduleIds: [mid], size: 10, preset: 'custom' });
-      });
-    });
-    root.querySelectorAll('[data-open-exam]').forEach(btn => {
-      btn.addEventListener('click', () => applyPreset(btn.dataset.openExam));
-    });
-  }
-
-  function renderModuleReader(root, moduleId) {
-    const m = HUB.getModule(moduleId);
-    if (!m) { state.activeModuleId = null; renderLearnView(); return; }
-    const st = getModuleStats(m);
-    const isRead = state.readModuleIds.has(m.id);
-    const accent = m.stage === 'taoyuan' ? 'slate' : (m.stage === 'monthly' ? 'walnut' : 'olive');
-
-    const allVideos = [
-      ...(m.videos || []).map((v, i) => Object.assign({}, v, { _builtin: true, _idx: i })),
-      ...((state.customVideos[m.id] || []).map((v, i) => Object.assign({}, v, { _builtin: false, _idx: i })))
-    ];
-
-    const tags = ['all', ...new Set((m.cards || []).map(c => c.tag).filter(Boolean))];
-    const kw = state.moduleCardSearch.trim().toLowerCase();
-    const filteredCards = (m.cards || []).filter(c => {
-      if (state.moduleCardTag !== 'all' && c.tag !== state.moduleCardTag) return false;
-      if (!kw) return true;
-      const hay = [c.title, c.tag, c.priceOrSpec, c.tip, ...(c.rows || []).map(r => r.badge + ' ' + r.text)].join(' ').toLowerCase();
-      return hay.includes(kw);
-    });
-
-    root.innerHTML = `
-      <div class="reader-shell">
-        <div class="card reader-bar">
-          <button id="reader-back-btn" type="button" class="ghost-btn">← 回學習地圖</button>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="reader-mark-btn" type="button" class="${isRead ? 'chip-btn active' : 'ghost-btn'}">${isRead ? '✓ 已標記讀完' : '標記本單元已讀'}</button>
-            <button id="reader-quiz-btn" type="button" class="primary-btn">🎯 直接考這單元 10 題</button>
-          </div>
-        </div>
-
-        <div class="card reader-hero">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="hub-badge ${accent}">${esc(m.day || m.badge)}</span>
-            <span class="hub-badge ${m.storeScope === 'taoyuan' ? 'slate' : 'olive'}">${m.storeScope === 'taoyuan' ? '桃園店專屬（預設不混全門市考）' : '全門市適用'}</span>
-            <span class="tabular" style="font-size:12.5px;color:var(--ink-3);">題庫 ${st.total} 題 · 已掌握 ${st.pct}%</span>
-          </div>
-          <h2>${esc(m.title)}</h2>
-          <p class="hub-sub-note">資料來源：${esc(m.sourceRef || '公司官方培訓簡報')}</p>
-
-          ${m.summary ? `
-            <div class="one-liner-box"><strong>一句話抓核心：</strong>${esc(m.summary.oneLiner)}</div>
-            ${m.summary.analogy ? `<div class="analogy-box"><strong>💡 白話比喻：</strong>${esc(m.summary.analogy)}</div>` : ''}
-            ${m.summary.faces ? `
-              <div class="faces-grid">
-                <div class="face-pill"><strong>功能面｜解決什麼困擾</strong>${esc(m.summary.faces.func)}</div>
-                <div class="face-pill"><strong>情感面｜用起來的感覺</strong>${esc(m.summary.faces.emo)}</div>
-                <div class="face-pill"><strong>經濟面｜為什麼划算</strong>${esc(m.summary.faces.econ)}</div>
-              </div>` : ''}
-          ` : ''}
-        </div>
-
-        ${m.summary?.redFlags?.length ? `
-          <div class="card notes-card red-card">
-            <h2>必踩紅燈與客訴預防針</h2>
-            <div class="redflags-list">
-              ${m.summary.redFlags.map(r => `<div class="redflag-row">${esc(r)}</div>`).join('')}
-            </div>
-          </div>` : ''}
-
-        <!-- YouTube Video Slot -->
-        <div class="card video-slot">
-          <div class="video-slot-head">
-            <div>
-              <h3>▶️ 教學影片區（YouTube 槽位）</h3>
-              <p class="hub-sub-note">未來只要把產品／開箱／操作 YouTube 連結貼進來，就能直接在這裡邊看邊學。</p>
-            </div>
-            <button id="toggle-video-form" type="button" class="ghost-btn">+ 貼上 YouTube 連結</button>
-          </div>
-          <div id="video-add-box" class="hidden">
-            <div class="video-add-form">
-              <input id="vid-title-input" type="text" placeholder="影片標題（例：泡芙 3.0 零靠牆操作示範）" />
-              <input id="vid-url-input" type="url" placeholder="貼上 YouTube 網址（https://youtu.be/...）" />
-              <button id="vid-save-btn" type="button" class="primary-btn" style="padding:8px 14px;border-radius:12px;">加入影片</button>
-            </div>
-          </div>
-          ${allVideos.length ? `
-            <div class="video-list">
-              ${allVideos.map(v => {
-                const yid = parseYouTubeId(v.url);
-                return `
-                  <div class="video-card">
-                    ${yid ? `
-                      <div class="video-frame-wrap">
-                        <iframe src="https://www.youtube-nocookie.com/embed/${esc(yid)}" title="${esc(v.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                      </div>` : ''}
-                    <div class="video-card-body">
-                      <a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" class="video-card-title" style="text-decoration:none;">${esc(v.title || '教學影片')} ↗</a>
-                      ${!v._builtin ? `<button type="button" class="ghost-btn" data-del-vid="${v._idx}" style="padding:4px 9px;font-size:12px;">移除</button>` : ''}
-                    </div>
-                  </div>`;
-              }).join('')}
-            </div>` : `<div class="hub-sub-note" style="padding:8px 12px;border-radius:12px;background:rgba(255,253,250,0.55);border:1px dashed var(--line-strong);">目前尚未掛載影片 — 點右上角「+ 貼上 YouTube 連結」可隨時新增本機播放清單，或交給我寫進正式模組。</div>`}
-        </div>
-
-        ${m.legacyHtml ? `
-          <div class="card search-box">
-            <div class="search-row">
-              <input id="legacy-note-search" class="search-input" type="search" placeholder="秒搜本單元（例如：LWG、獨立筒、楊謹華、腳凳、盤腿、越南…）" />
-              <button id="legacy-note-clear" class="ghost-btn" type="button">清除</button>
-            </div>
-          </div>
-          <div id="legacy-notes-wrap" style="display:flex;flex-direction:column;gap:16px;">${m.legacyHtml}</div>
-        ` : `
-          <div class="card search-box">
-            <div class="search-row">
-              <input id="mod-card-search" class="search-input" type="search" value="${esc(state.moduleCardSearch)}" placeholder="秒搜本單元重點卡關鍵字…" />
-              <button id="mod-card-clear" class="ghost-btn" type="button">清除</button>
-            </div>
-            <div class="topic-pills">
-              ${tags.map(t => `<button type="button" class="topic-btn ${state.moduleCardTag === t ? 'active' : ''}" data-card-tag="${esc(t)}">${t === 'all' ? '全部卡片' : esc(t)}</button>`).join('')}
-            </div>
-          </div>
-
-          <div class="study-grid two-col">
-            ${filteredCards.map(c => `
-              <div class="mini-card">
-                <div class="mini-head">
-                  <span class="mini-title">${esc(c.title)}</span>
-                  ${c.priceOrSpec ? `<span class="mini-price">${esc(c.priceOrSpec)}</span>` : ''}
-                </div>
-                <div class="kv-list">
-                  ${(c.rows || []).map(r => `
-                    <div class="kv-row">
-                      <span class="kv-badge ${esc(r.kind || 'mat')}">${esc(r.badge)}</span>
-                      <span>${esc(r.text)}</span>
-                    </div>`).join('')}
-                </div>
-                ${(c.images && c.images.length) ? `
-                  <div class="card-gallery">
-                    ${c.images.map(im => `
-                      <figure class="card-fig" data-zoom-src="${esc(im.src)}" data-zoom-cap="${esc(im.caption || c.title)}">
-                        <img src="${esc(im.src)}" alt="${esc(im.caption || c.title)}" loading="lazy" />
-                        ${im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ''}
-                      </figure>`).join('')}
-                  </div>` : ''}
-                ${c.tip ? `<div class="tip-box">${esc(c.tip)}</div>` : ''}
-              </div>`).join('') || '<div class="card" style="padding:20px;text-align:center;color:var(--ink-3);">沒有符合關鍵字的重點卡</div>'}
-          </div>
-        `}
-
-        <div class="card reader-bar" style="justify-content:center;">
-          <button id="reader-bottom-quiz" type="button" class="primary-btn" style="padding:12px 24px;">🎯 讀完了！馬上考「${esc(m.shortTitle)}」10 題</button>
-        </div>
-      </div>
-    `;
-
-    // Bind reader events
-    document.getElementById('reader-back-btn')?.addEventListener('click', () => {
-      state.activeModuleId = null;
-      renderLearnView();
-    });
-    document.getElementById('reader-mark-btn')?.addEventListener('click', () => {
-      if (state.readModuleIds.has(m.id)) state.readModuleIds.delete(m.id);
-      else state.readModuleIds.add(m.id);
-      saveProgress();
-      renderLearnView();
-    });
-    const launchModQuiz = () => {
-      state.readModuleIds.add(m.id);
-      saveProgress();
-      startCustomRound({ moduleIds: [m.id], size: 10, preset: 'custom' });
-    };
-    document.getElementById('reader-quiz-btn')?.addEventListener('click', launchModQuiz);
-    document.getElementById('reader-bottom-quiz')?.addEventListener('click', launchModQuiz);
-
-    // YouTube video slot handlers
-    document.getElementById('toggle-video-form')?.addEventListener('click', () => {
-      document.getElementById('video-add-box')?.classList.toggle('hidden');
-    });
-    document.getElementById('vid-save-btn')?.addEventListener('click', () => {
-      const title = document.getElementById('vid-title-input')?.value.trim() || '教學影片';
-      const url = document.getElementById('vid-url-input')?.value.trim() || '';
-      if (!url || !/^https?:\/\//i.test(url)) {
-        alert('請貼上有效的 http/https YouTube 影片連結！');
-        return;
-      }
-      state.customVideos[m.id] = state.customVideos[m.id] || [];
-      state.customVideos[m.id].push({ title, url });
-      saveProgress();
-      renderLearnView();
-    });
-    root.querySelectorAll('[data-del-vid]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.delVid);
-        if (Array.isArray(state.customVideos[m.id])) {
-          state.customVideos[m.id].splice(idx, 1);
-          saveProgress();
-          renderLearnView();
-        }
-      });
-    });
-
-    // Search/filter inside cards
-    const cardSearch = document.getElementById('mod-card-search');
-    if (cardSearch) {
-      cardSearch.addEventListener('input', e => {
-        state.moduleCardSearch = e.target.value;
-        renderLearnView();
-        const fresh = document.getElementById('mod-card-search');
-        if (fresh) { fresh.focus(); fresh.setSelectionRange(fresh.value.length, fresh.value.length); }
-      });
-    }
-    document.getElementById('mod-card-clear')?.addEventListener('click', () => {
-      state.moduleCardSearch = '';
-      renderLearnView();
-    });
-    root.querySelectorAll('[data-card-tag]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.moduleCardTag = btn.dataset.cardTag;
-        renderLearnView();
-      });
-    });
-    root.querySelectorAll('[data-zoom-src]').forEach(fig => {
-      fig.addEventListener('click', () => openLightbox(fig.dataset.zoomSrc, fig.dataset.zoomCap || ''));
-    });
-
-    // Legacy HTML search (for monthly-2026-11)
-    const legSearch = document.getElementById('legacy-note-search');
-    if (legSearch) {
-      const doFilter = () => {
-        const q = legSearch.value.trim().toLowerCase();
-        document.querySelectorAll('#legacy-notes-wrap .note-section').forEach(sec => {
-          let vis = 0;
-          sec.querySelectorAll('.searchable').forEach(el => {
-            const ok = !q || el.textContent.toLowerCase().includes(q);
-            el.classList.toggle('hidden', !ok);
-            if (ok) vis++;
-          });
-          sec.classList.toggle('hidden', vis === 0);
-        });
-      };
-      legSearch.addEventListener('input', doFilter);
-      document.getElementById('legacy-note-clear')?.addEventListener('click', () => { legSearch.value = ''; doFilter(); });
-    }
-  }
-
-  // ==================== 2. QUIZ VIEW (Modular Composer + Engine) ====================
-  function renderComposer() {
-    const box = document.getElementById('composer-panel');
-    if (!box) return;
-
-    const allWithTy = HUB.getAllQuestions();
-    const wrongAll = allWithTy.filter(q => state.wrongIds.has(qKey(q.id))).length;
-    const selectedPoolCount = HUB.getAllQuestions({ moduleIds: [...state.selectedModuleIds] }).length;
-
-    const groupsHtml = HUB.STAGES.map(st => {
-      const mods = HUB.getModules(st.id);
-      if (!mods.length) return '';
-      return `
-        <div>
-          <div class="composer-group-title">${esc(st.title)}</div>
-          <div class="composer-pills">
-            ${mods.map(m => {
-              const sel = state.selectedModuleIds.has(m.id);
-              const qLen = (m.questions || []).length;
-              return `
-                <button type="button" class="mod-pick-btn ${m.stage === 'taoyuan' ? 'taoyuan-pick' : ''} ${sel ? 'selected' : ''}" data-toggle-mod="${esc(m.id)}">
-                  <span>${sel ? '✓' : '+'} ${esc(m.shortTitle)}</span>
-                  <span class="mod-pick-count tabular">(${qLen})</span>
-                </button>`;
-            }).join('')}
-          </div>
-        </div>`;
-    }).join('');
-
-    box.innerHTML = `
-      <div class="composer-presets">
-        <button type="button" class="chip-btn ${state.activePreset === 'newbie_mix' ? 'active' : ''}" data-preset="newbie_mix">🌱 新人 7 天核心（10 題）</button>
-        <button type="button" class="chip-btn ${state.activePreset === 'monthly_current' ? 'active' : ''}" data-preset="monthly_current">🗓️ 11 月新品 × 12 月檔期（10 題）</button>
-        <button type="button" class="chip-btn ${state.activePreset === 'all_stores_mix' ? 'active' : ''}" data-preset="all_stores_mix">🔥 全門市大混考（20 題）</button>
-        <button type="button" class="chip-btn wrong-chip ${state.activePreset === 'wrong' ? 'active' : ''}" data-preset="wrong">錯題重考 (<span id="preset-wrong-count" class="tabular">${wrongAll}</span>)</button>
-      </div>
-
-      <div class="composer-toggle-row">
-        <span class="hub-sub-note">目前範圍：<strong>${state.activePreset === 'wrong' ? '我的錯題本' : `${state.selectedModuleIds.size} 個模組（共 ${selectedPoolCount} 題可抽）`}</strong></span>
-        <button id="toggle-composer-btn" type="button" class="ghost-btn" style="padding:6px 12px;font-size:12.5px;">${state.composerOpen ? '收合自訂組卷 ▲' : '🎛️ 自由勾選模組組卷 ▼'}</button>
-      </div>
-
-      <div class="${state.composerOpen ? '' : 'hidden'}">
-        <div class="composer-groups">${groupsHtml}</div>
-        <div class="composer-footer" style="margin-top:12px;">
-          <div class="size-pills">
-            ${[10, 20, 30].map(n => `<button type="button" class="chip-btn ${state.roundSize === n ? 'active' : ''}" data-round-size="${n}" style="padding:6px 12px;font-size:12.5px;">${n} 題${n === 10 ? '（一題 10 分）' : (n === 20 ? '（一題 5 分）' : '')}</button>`).join('')}
-          </div>
-          <button id="start-custom-quiz-btn" type="button" class="primary-btn" style="padding:9px 18px;">開始組合測驗（${Math.min(state.roundSize, selectedPoolCount)} 題）</button>
-        </div>
-      </div>
-    `;
-
-    box.querySelectorAll('[data-preset]').forEach(btn => {
-      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
-    });
-    document.getElementById('toggle-composer-btn')?.addEventListener('click', () => {
-      state.composerOpen = !state.composerOpen;
-      renderComposer();
-    });
-    box.querySelectorAll('[data-toggle-mod]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.toggleMod;
-        if (state.selectedModuleIds.has(id)) state.selectedModuleIds.delete(id);
-        else state.selectedModuleIds.add(id);
-        state.activePreset = 'custom';
-        renderComposer();
-      });
-    });
-    box.querySelectorAll('[data-round-size]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.roundSize = Number(btn.dataset.roundSize);
-        renderComposer();
-      });
-    });
-    document.getElementById('start-custom-quiz-btn')?.addEventListener('click', () => {
-      state.composerOpen = false;
-      startCustomRound({ moduleIds: [...state.selectedModuleIds], size: state.roundSize, preset: 'custom' });
-    });
-  }
-
-  function updateQuizProgress() {
-    const total = state.items.length;
-    const answered = Object.keys(state.answers).length;
-    const remaining = Math.max(0, total - answered);
-    const pct = total === 0 ? 0 : Math.round((answered / total) * 100);
-
-    const status = document.getElementById('progress-status');
-    const sub = document.getElementById('progress-sub');
-    if (status) {
-      status.textContent = state.submitted ? `已完成作答 · 共 ${total} 題` : `作答進度 ${answered} / ${total}`;
-    }
-    if (sub) {
-      sub.textContent = state.submitted
-        ? '錯題已自動排在最上方'
-        : (remaining === 0 ? '全部作答完成，可以交卷！' : `還差 ${remaining} 題`);
-    }
-    const fill = document.getElementById('progress-bar');
-    if (fill) {
-      fill.style.width = `${pct}%`;
-      fill.classList.toggle('full', remaining === 0 && total > 0);
-    }
-
-    const dots = document.getElementById('jump-dots');
-    if (dots) {
-      dots.innerHTML = '';
-      state.displayOrder.forEach((item, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'dot tabular';
-        const chosen = state.answers[item.idKey];
-        if (!state.submitted && state.layout === 'focus' && idx === state.cursor) btn.classList.add('current');
-        if (state.submitted) {
-          btn.classList.add(chosen === item.renderedAnswer ? 'ok' : 'bad');
-        } else if (chosen !== undefined) {
-          btn.classList.add('answered');
-        }
-        btn.textContent = idx + 1;
-        btn.addEventListener('click', () => jumpToItem(idx));
-        dots.appendChild(btn);
-      });
-    }
-
-    const remEl = document.getElementById('submit-remaining');
-    if (remEl) {
-      remEl.textContent = remaining === 0 ? '全部填完囉，按下交卷看分數！' : `還有 ${remaining} 題未作答`;
-    }
-    const sBtn = document.getElementById('submit-btn');
-    if (sBtn) sBtn.textContent = remaining === 0 ? '立即交卷算分' : `交卷（尚餘 ${remaining} 題）`;
-  }
-
-  function jumpToItem(idx) {
-    if (state.layout === 'focus' && !state.submitted) {
-      state.cursor = idx;
-      renderQuiz();
-    } else {
-      const item = state.displayOrder[idx];
-      const el = item && document.getElementById(`card-${item.idKey}`);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  }
-
-  function createQuestionCard(item, idx, isFocusView) {
-    const letters = ['A', 'B', 'C', 'D'];
-    const chosen = state.answers[item.idKey];
-    const isCorrect = state.submitted && chosen === item.renderedAnswer;
-    const isWrong = state.submitted && chosen !== item.renderedAnswer;
-
-    const card = document.createElement('article');
-    card.id = `card-${item.idKey}`;
-    card.className = `card q-card${isCorrect ? ' is-correct' : ''}${isWrong ? ' is-wrong' : ''}`;
-
-    const chipHtml = isCorrect
-      ? '<span class="result-chip ok">答對</span>'
-      : isWrong
-      ? '<span class="result-chip bad">答錯 · 必看解析</span>'
-      : '';
-
-    const meta = document.createElement('div');
-    meta.className = 'q-meta';
-    meta.innerHTML = `
-      <span class="q-index tabular">第 ${idx + 1} / ${state.displayOrder.length} 題</span>
-      <span class="cat-badge ${item.storeScope === 'taoyuan' ? 'promo' : 'product'}">${esc(item.moduleTitle || item.cat)}</span>
-      <span class="sub-tag">${esc(item.sub || '')}</span>
-      <span class="type-tag">${esc(item.type || '選擇題')}</span>
-      ${chipHtml}
-    `;
-    card.appendChild(meta);
-
-    const title = document.createElement('h2');
-    title.className = 'q-title';
-    title.textContent = item.q;
-    card.appendChild(title);
-
-    const optsWrap = document.createElement('div');
-    optsWrap.className = 'options';
-
-    item.renderedOptions.forEach((optText, oIdx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'opt-btn';
-      const selected = chosen === oIdx;
-      const right = oIdx === item.renderedAnswer;
-
-      if (!state.submitted && selected) btn.classList.add('selected');
-      if (state.submitted) {
-        btn.disabled = true;
-        if (right) btn.classList.add('correct');
-        else if (selected) btn.classList.add('wrong');
-      }
-
-      btn.innerHTML = `<span class="opt-letter">${letters[oIdx]}</span><span class="opt-text">${esc(optText)}</span>`;
-      if (!state.submitted) {
-        btn.addEventListener('click', () => {
-          state.answers[item.idKey] = oIdx;
-          if (isFocusView && state.cursor < state.displayOrder.length - 1) {
-            renderQuiz();
-            setTimeout(() => {
-              if (!state.submitted && state.cursor === idx) {
-                state.cursor = idx + 1;
-                renderQuiz();
-              }
-            }, 220);
-          } else {
-            renderQuiz();
-          }
-        });
-      }
-      optsWrap.appendChild(btn);
-    });
-    card.appendChild(optsWrap);
-
-    if (state.submitted) {
-      const exp = document.createElement('div');
-      exp.className = `explain-box ${isCorrect ? 'ok' : 'bad'}`;
-      const headText = isWrong
-        ? `你選了 ${chosen === undefined ? '未作答' : letters[chosen]}，正確答案是 ${letters[item.renderedAnswer]}｜錯在哪裡：`
-        : `完全正確（${letters[item.renderedAnswer]}）｜核心觀念：`;
-      exp.innerHTML = `<div class="explain-head">${esc(headText)}</div><div>${esc(item.explain)}</div>`;
-      card.appendChild(exp);
-    }
-
-    if (isFocusView && !state.submitted) {
-      const nav = document.createElement('div');
-      nav.className = 'focus-nav';
-
-      const prev = document.createElement('button');
-      prev.type = 'button';
-      prev.className = 'ghost-btn';
-      prev.textContent = '← 上一題';
-      prev.disabled = idx === 0;
-      prev.addEventListener('click', () => { state.cursor = Math.max(0, idx - 1); renderQuiz(); });
-
-      const hint = document.createElement('span');
-      hint.className = 'kbd-hint';
-      hint.textContent = '鍵盤 1–4 選答案 · Enter 交卷';
-
-      const next = document.createElement('button');
-      next.type = 'button';
-      if (idx === state.displayOrder.length - 1) {
-        next.className = 'primary-btn';
-        next.textContent = '交卷算分';
-        next.addEventListener('click', submitQuiz);
-      } else {
-        next.className = 'ghost-btn';
-        next.textContent = '下一題 →';
-        next.addEventListener('click', () => { state.cursor = Math.min(state.displayOrder.length - 1, idx + 1); renderQuiz(); });
-      }
-      nav.append(prev, hint, next);
-      card.appendChild(nav);
-    }
-
-    return card;
-  }
-
-  function renderQuiz() {
-    const container = document.getElementById('quiz-container');
-    const empty = document.getElementById('empty-state');
-    const prog = document.getElementById('progress-panel');
-    const submitBar = document.getElementById('submit-bar');
-    const resultPanel = document.getElementById('result-panel');
-    if (!container) return;
-
-    container.innerHTML = '';
-
-    if (state.items.length === 0) {
-      empty?.classList.remove('hidden');
-      prog?.classList.add('hidden');
-      submitBar?.classList.add('hidden');
-      resultPanel?.classList.add('hidden');
-      return;
-    }
-
-    empty?.classList.add('hidden');
-    prog?.classList.remove('hidden');
-    submitBar?.classList.toggle('hidden', state.submitted);
-
-    if (!state.submitted && state.layout === 'focus') {
-      const idx = Math.min(state.cursor, state.displayOrder.length - 1);
-      state.cursor = idx;
-      container.appendChild(createQuestionCard(state.displayOrder[idx], idx, true));
-    } else if (state.submitted) {
-      const wrongs = state.displayOrder.filter(it => state.answers[it.idKey] !== it.renderedAnswer);
-      const rights = state.displayOrder.filter(it => state.answers[it.idKey] === it.renderedAnswer);
-      if (wrongs.length > 0) {
-        const hdBad = document.createElement('div');
-        hdBad.className = 'section-divider bad';
-        hdBad.textContent = `❌ 本次答錯（共 ${wrongs.length} 題 · 已優先置頂）`;
-        container.appendChild(hdBad);
-        wrongs.forEach((item, i) => container.appendChild(createQuestionCard(item, i, false)));
-      }
-      if (rights.length > 0) {
-        const hdOk = document.createElement('div');
-        hdOk.className = 'section-divider ok';
-        hdOk.textContent = `✓ 本次答對（共 ${rights.length} 題）`;
-        container.appendChild(hdOk);
-        rights.forEach((item, i) => container.appendChild(createQuestionCard(item, wrongs.length + i, false)));
-      }
-    } else {
-      state.displayOrder.forEach((item, idx) => container.appendChild(createQuestionCard(item, idx, false)));
-    }
-
-    updateQuizProgress();
-    renderResults();
-  }
-
-  function renderResults() {
-    const panel = document.getElementById('result-panel');
-    if (!panel) return;
-    if (!state.submitted || state.items.length === 0) {
-      panel.classList.add('hidden');
-      return;
-    }
-    panel.classList.remove('hidden');
-
-    const total = state.items.length;
-    const wrongItems = state.displayOrder.filter(it => state.answers[it.idKey] !== it.renderedAnswer);
-    const correct = total - wrongItems.length;
-    const score = Math.round((correct / total) * 100);
-    const passed = score === 100;
-
-    // Group breakdown by module
-    const stats = {};
-    state.items.forEach(item => {
-      const k = item.moduleTitle || item.cat;
-      if (!stats[k]) stats[k] = { ok: 0, total: 0 };
-      stats[k].total++;
-      if (state.answers[item.idKey] === item.renderedAnswer) stats[k].ok++;
-    });
-
-    const stamp = document.getElementById('result-stamp');
-    stamp.textContent = passed ? '🎉 100 分通關！穩穩過關' : `距離滿分只差 ${wrongItems.length} 題`;
-    stamp.className = `result-stamp ${passed ? 'pass' : 'fail'}`;
-
-    const scoreEl = document.getElementById('result-score');
-    scoreEl.textContent = `${score} 分`;
-    scoreEl.className = `result-score tabular ${passed ? 'pass' : 'fail'}`;
-
-    document.getElementById('result-detail').textContent = passed
-      ? `全對 ${correct} / ${total} 題，太穩了！換一組新題或挑戰其他模組，確保實戰零失誤。`
-      : `答對 ${correct} / ${total} 題。答錯的 ${wrongItems.length} 題已經排在最上面，看完解析直接「重考本次錯題」！`;
-
-    const bd = document.getElementById('category-breakdown');
-    bd.innerHTML = '';
-    Object.entries(stats).forEach(([label, s]) => {
-      const pct = Math.round((s.ok / s.total) * 100);
-      const box = document.createElement('div');
-      box.className = 'bd-box';
-      box.innerHTML = `<div class="bd-label">${esc(label)}</div><div class="bd-val tabular">${s.ok} / ${s.total} <span style="font-size:12px;color:var(--ink-3);font-weight:500;">(${pct}%)</span></div>`;
-      bd.appendChild(box);
-    });
-
-    const wl = document.getElementById('wrong-summary-list');
-    const wj = document.getElementById('wrong-jumps');
-    if (wrongItems.length > 0) {
-      wl.classList.remove('hidden');
-      wj.innerHTML = '';
-      wrongItems.forEach((item, idx) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'wrong-jump-btn';
-        b.textContent = `第 ${idx + 1} 題 · ${item.moduleTitle} / ${item.sub || ''}`;
-        b.addEventListener('click', () => {
-          document.getElementById(`card-${item.idKey}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        });
-        wj.appendChild(b);
-      });
-    } else {
-      wl.classList.add('hidden');
-    }
-
-    document.getElementById('retry-wrong-btn')?.classList.toggle('hidden', wrongItems.length === 0);
-  }
-
-  function submitQuiz() {
-    const unanswered = state.items.filter(i => state.answers[i.idKey] === undefined).length;
-    if (unanswered > 0 && !confirm(`還有 ${unanswered} 題還沒作答，未答題會直接計錯。確定現在交卷嗎？`)) {
-      return;
-    }
-
-    state.submitted = true;
-    let correct = 0;
-    state.items.forEach(item => {
-      state.seenIds.add(item.idKey);
-      if (state.answers[item.idKey] === item.renderedAnswer) {
-        correct++;
-        state.masteredIds.add(item.idKey);
-        state.wrongIds.delete(item.idKey);
-      } else {
-        state.wrongIds.add(item.idKey);
-      }
-    });
-
-    const total = state.items.length;
-    const score = Math.round((correct / total) * 100);
-    if (score === 100) state.perfectStreak++;
-    else state.perfectStreak = 0;
-
-    const now = new Date();
-    const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
-    const labelMap = { newbie_mix: '新人', monthly_current: '月度', all_stores_mix: '混考', wrong: '錯題', custom: '自訂' };
-    state.history.push({ score, total, date: dateStr, mode: labelMap[state.activePreset] || '自訂' });
-
-    saveProgress();
-    state.displayOrder = computeDisplayOrder();
-    updateHeader();
-    renderComposer();
-    renderQuiz();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  // ==================== 3. REFERENCE VIEW (指標 + 材質學 100% 完整保留) ====================
-  let refInitialized = false;
-  function renderRefView() {
-    const kbWrap = document.getElementById('ref-kb-wrap');
-    const matWrap = document.getElementById('ref-mat-wrap');
-    if (!refInitialized && kbWrap && matWrap && HUB.reference) {
-      kbWrap.innerHTML = HUB.reference.kbHtml || '';
-      matWrap.innerHTML = HUB.reference.matHtml || '';
-      bindRefControls();
-      refInitialized = true;
-    }
-    if (kbWrap) kbWrap.classList.toggle('hidden', state.refTab !== 'kb');
-    if (matWrap) matWrap.classList.toggle('hidden', state.refTab !== 'mat');
-    document.getElementById('ref-tab-kb')?.classList.toggle('active', state.refTab === 'kb');
-    document.getElementById('ref-tab-mat')?.classList.toggle('active', state.refTab === 'mat');
-  }
-
-  function bindRefControls() {
-    // KB search & topics
-    const kbSearch = document.getElementById('kb-search');
-    const filterKb = () => {
-      const kw = (kbSearch?.value || '').trim().toLowerCase();
-      document.querySelectorAll('#ref-kb-wrap .kb-section').forEach(sec => {
-        const okTopic = state.kbTopic === 'all' || sec.dataset.kb === state.kbTopic;
-        let vis = 0;
-        sec.querySelectorAll('.kb-item').forEach(el => {
-          const hit = !kw || el.textContent.toLowerCase().includes(kw);
-          el.classList.toggle('hidden', !hit);
-          if (hit) vis++;
-        });
-        sec.classList.toggle('hidden', !okTopic || vis === 0);
-      });
-    };
-    kbSearch?.addEventListener('input', filterKb);
-    document.getElementById('kb-clear')?.addEventListener('click', () => { if (kbSearch) kbSearch.value = ''; filterKb(); });
-    document.querySelectorAll('#ref-kb-wrap [data-kb-topic]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.kbTopic = btn.dataset.kbTopic;
-        document.querySelectorAll('#ref-kb-wrap [data-kb-topic]').forEach(b => b.classList.toggle('active', b === btn));
-        filterKb();
-      });
-    });
-
-    // MAT search & topics
-    const matSearch = document.getElementById('mat-search');
-    const filterMat = () => {
-      const kw = (matSearch?.value || '').trim().toLowerCase();
-      document.querySelectorAll('#ref-mat-wrap .mat-section').forEach(sec => {
-        const okTopic = state.matTopic === 'all' || sec.dataset.mat === state.matTopic;
-        let vis = 0;
-        sec.querySelectorAll('.mat-item').forEach(el => {
-          const hit = !kw || el.textContent.toLowerCase().includes(kw);
-          el.classList.toggle('hidden', !hit);
-          if (hit) vis++;
-        });
-        sec.classList.toggle('hidden', !okTopic || vis === 0);
-      });
-    };
-    matSearch?.addEventListener('input', filterMat);
-    document.getElementById('mat-clear')?.addEventListener('click', () => { if (matSearch) matSearch.value = ''; filterMat(); });
-    document.querySelectorAll('#ref-mat-wrap [data-mat-topic]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.matTopic = btn.dataset.matTopic;
-        document.querySelectorAll('#ref-mat-wrap [data-mat-topic]').forEach(b => b.classList.toggle('active', b === btn));
-        filterMat();
-      });
-    });
-  }
-
-  // ==================== 4. WEAKNESS DASHBOARD ====================
-  function renderWeakView() {
-    const root = document.getElementById('weak-view');
-    if (!root) return;
-
-    const allWithTy = HUB.getAllQuestions();
-    const totalWrongs = allWithTy.filter(q => state.wrongIds.has(qKey(q.id))).length;
-
-    let html = `
-      <div class="card dash-card">
-        <div class="plan-head">
-          <div>
-            <span class="hub-badge ${totalWrongs > 0 ? 'berry' : 'olive'}">${totalWrongs > 0 ? `目前待清錯題 ${totalWrongs} 題` : '目前錯題全清！'}</span>
-            <h2 class="plan-title" style="margin-top:6px;">各模組掌握度與錯題儀表板</h2>
-            <p class="hub-sub-note">點單一模組可以「專攻該單元錯題」或「再練 10 題」，直到每個模組都變綠燈！</p>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            ${totalWrongs > 0 ? `<button id="dash-drill-all-wrong" type="button" class="primary-btn">🔥 一次清除全部錯題 (${totalWrongs})</button>` : ''}
-            <button id="dash-reset-progress" type="button" class="ghost-btn" style="font-size:12.5px;">重設學習紀錄</button>
-          </div>
-        </div>
-    `;
-
-    for (const st of HUB.STAGES) {
-      const mods = HUB.getModules(st.id);
-      if (!mods.length) continue;
-      html += `<div style="margin-top:6px;"><div class="composer-group-title">${esc(st.title)}</div><div style="display:flex;flex-direction:column;gap:10px;">`;
-      for (const m of mods) {
-        const s = getModuleStats(m);
-        html += `
-          <div class="dash-row">
-            <div class="dash-row-top">
-              <div>
-                <strong>${esc(m.title)}</strong>
-                <div class="hub-sub-note tabular">精熟 ${s.mastered} / ${s.total} 題（${s.pct}%） · 已看 ${s.seen} 題${s.wrong > 0 ? ` · <span style="color:var(--berry);font-weight:700;">錯題 ${s.wrong} 題</span>` : ' · 零錯題'}</div>
-              </div>
-              <div class="dash-row-actions">
-                ${s.wrong > 0 ? `<button type="button" class="chip-btn wrong-chip active" data-dash-wrong="${esc(m.id)}" style="padding:6px 11px;font-size:12.5px;">清錯題 (${s.wrong})</button>` : ''}
-                <button type="button" class="ghost-btn" data-dash-quiz="${esc(m.id)}" style="padding:6px 11px;font-size:12.5px;">練 10 題</button>
-                <button type="button" class="ghost-btn" data-dash-read="${esc(m.id)}" style="padding:6px 11px;font-size:12.5px;">看重點</button>
-              </div>
-            </div>
-            <div class="dash-mini-bar"><div class="dash-mini-fill" style="width:${s.pct}%;"></div></div>
-          </div>`;
-      }
-      html += `</div></div>`;
-    }
-
-    if (state.history.length > 0) {
-      html += `
-        <div class="history-panel" style="margin-top:8px;">
-          <div class="history-title"><span>最近測驗分數紀錄（近 ${state.history.length} 次）</span><span class="tabular">連續滿分：${state.perfectStreak} 次</span></div>
-          <div class="history-bars">
-            ${state.history.slice(-12).map(h => `
-              <div class="h-bar">
-                <div class="h-score tabular ${h.score === 100 ? 'pass' : 'fail'}">${h.score}</div>
-                <div class="h-track"><div class="h-fill ${h.score === 100 ? 'pass' : 'fail'}" style="height:${Math.max(8, h.score)}%"></div></div>
-                <div class="h-meta tabular">${esc(h.mode)}<br/>${esc(h.date)}</div>
-              </div>`).join('')}
-          </div>
-        </div>`;
-    }
-
-    html += `</div>`;
-    root.innerHTML = html;
-
-    document.getElementById('dash-drill-all-wrong')?.addEventListener('click', () => {
-      startCustomRound({ wrongOnly: true, size: 30 });
-    });
-    document.getElementById('dash-reset-progress')?.addEventListener('click', () => {
-      if (!confirm('確定要清空所有作答與已讀紀錄嗎？（不會刪除自訂 YouTube 影片連結）')) return;
-      state.seenIds.clear();
-      state.masteredIds.clear();
-      state.wrongIds.clear();
-      state.readModuleIds.clear();
-      state.perfectStreak = 0;
-      state.history = [];
-      saveProgress();
-      updateHeader();
-      renderWeakView();
-    });
-    root.querySelectorAll('[data-dash-wrong]').forEach(btn => {
-      btn.addEventListener('click', () => startCustomRound({ wrongOnly: true, moduleIds: [btn.dataset.dashWrong], size: 20 }));
-    });
-    root.querySelectorAll('[data-dash-quiz]').forEach(btn => {
-      btn.addEventListener('click', () => startCustomRound({ moduleIds: [btn.dataset.dashQuiz], size: 10, preset: 'custom' }));
-    });
-    root.querySelectorAll('[data-dash-read]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.activeModuleId = btn.dataset.dashRead;
-        setView('learn');
-      });
-    });
-  }
-
-  // ==================== BOOTSTRAP ====================
-  function bindGlobalEvents() {
-    document.getElementById('tab-learn')?.addEventListener('click', () => { state.activeModuleId = null; setView('learn'); });
-    document.getElementById('tab-quiz')?.addEventListener('click', () => setView('quiz'));
-    document.getElementById('tab-ref')?.addEventListener('click', () => setView('ref'));
-    document.getElementById('tab-weak')?.addEventListener('click', () => setView('weak'));
-
-    document.getElementById('ref-tab-kb')?.addEventListener('click', () => { state.refTab = 'kb'; renderRefView(); });
-    document.getElementById('ref-tab-mat')?.addEventListener('click', () => { state.refTab = 'mat'; renderRefView(); });
-
-    document.getElementById('layout-focus')?.addEventListener('click', () => {
-      state.layout = 'focus';
-      document.getElementById('layout-focus')?.classList.add('active');
-      document.getElementById('layout-list')?.classList.remove('active');
-      renderQuiz();
-    });
-    document.getElementById('layout-list')?.addEventListener('click', () => {
-      state.layout = 'list';
-      document.getElementById('layout-list')?.classList.add('active');
-      document.getElementById('layout-focus')?.classList.remove('active');
-      renderQuiz();
-    });
-
-    document.getElementById('new-round-btn')?.addEventListener('click', () => {
-      if (state.activePreset === 'wrong') startCustomRound({ wrongOnly: true, size: 20 });
-      else startCustomRound({ moduleIds: [...state.selectedModuleIds], size: state.roundSize, preset: state.activePreset });
-    });
-    document.getElementById('submit-btn')?.addEventListener('click', submitQuiz);
-    document.getElementById('next-round-btn')?.addEventListener('click', () => {
-      startCustomRound({ moduleIds: [...state.selectedModuleIds], size: state.roundSize, preset: state.activePreset });
-    });
-    document.getElementById('retry-wrong-btn')?.addEventListener('click', () => {
-      const wrongList = state.displayOrder.filter(it => state.answers[it.idKey] !== it.renderedAnswer);
-      if (!wrongList.length) return;
-      state.items = prepareRoundItems(wrongList);
-      state.answers = {};
-      state.submitted = false;
-      state.cursor = 0;
-      state.displayOrder = computeDisplayOrder();
-      renderQuiz();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-    document.getElementById('empty-back-btn')?.addEventListener('click', () => applyPreset('newbie_mix'));
-
-    document.addEventListener('keydown', e => {
-      if (state.view !== 'quiz' || state.submitted || state.layout !== 'focus' || !state.displayOrder.length) return;
-      if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-      const key = e.key.toLowerCase();
-      const map = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
-      if (key in map) {
-        const item = state.displayOrder[state.cursor];
-        if (!item) return;
-        state.answers[item.idKey] = map[key];
-        renderQuiz();
-      } else if (key === 'enter') {
-        submitQuiz();
-      }
-    });
-  }
-
-  function init() {
-    loadProgress();
-    // Default selected quiz modules = Newbie 5 core
-    state.selectedModuleIds = new Set(HUB.getNewbieIds());
-    if (!state.selectedModuleIds.size) {
-      state.selectedModuleIds = new Set(HUB.getDefaultMixIds());
-    }
-    // Prepare an initial round silently so switching to Quiz is instant
-    const initPicked = buildWeightedSelection([...state.selectedModuleIds], state.roundSize);
-    state.items = prepareRoundItems(initPicked);
-    state.displayOrder = computeDisplayOrder();
-
-    bindGlobalEvents();
-    updateHeader();
-    setView('learn');
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
-})();
+const HUB = window.ML_HUB, COURSES = window.ML_COURSES, app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const I = (d, o = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${o}>${d}</svg>`;
+/* 圖示：前面幾個直接用接待小工具的，後面幾個照同一種線條補畫 */
+const ic = {
+  book: I('<path d="M12 6.500C10 5 7 4.500 4 5v13.500c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V20"/>'), user: I('<circle cx="12" cy="8.500" r="3.800"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/>'),
+  back: I('<path d="M15 5l-7 7 7 7"/>'), x: I('<path d="M6 6l12 12M18 6L6 18"/>'), find: I('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'), ok: I('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 'stroke-width="3"'), down: I('<path d="M7 10l5 5 5-5"/>'),
+  go: I('<path d="M9 5l7 7-7 7"/>', 'class="go"'), play: I('<path d="M8 5.500v13l10.500-6.500z"/>'),
+  exam: I('<path d="M6 5h12v15H6zM9.500 3.500h5V6.500h-5zM9 13l2.200 2.200L15.200 11"/>'), more: I('<path d="M5 4.500h10l4 4V19.500H5zM8.500 11h7M8.500 15h7M15 4.500v4h4"/>'),
+  sofa: I('<path d="M6 11V7.500A1.500 1.500 0 0 1 7.500 6h9A1.500 1.500 0 0 1 18 7.500V11M4 11.500a1.500 1.500 0 0 1 3 0V14h10v-2.500a1.500 1.500 0 0 1 3 0V17.500H4zM6 17.500V19.500M18 17.500V19.500"/>'), film: I('<path d="M4 5.500h16v11H4zM10.500 8.500v5l4-2.500zM8.500 20h7"/>')
+};
+const $ = (q, e = app) => e.querySelector(q), $$ = (q, e = app) => [...e.querySelectorAll(q)];
+
+/* ── 作答紀錄：跟現在線上的考核網站共用同一份，不清空、不改格式 ── */
+const KEY = 'mrliving_training_hub_v5', OLD = ['mrliving_exam_nordic_120_v4'];
+let raw = {}; try { raw = JSON.parse(localStorage.getItem(KEY) || OLD.map(k => localStorage.getItem(k)).find(Boolean) || '{}') || {} } catch { }
+const set = k => new Set((raw[k] || []).map(String));
+const P = { seen: set('seenIds'), good: set('masteredIds'), bad: set('wrongIds'), read: set('readModuleIds'), streak: raw.perfectStreak || 0, hist: Array.isArray(raw.history) ? raw.history : [] };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...raw, seenIds: [...P.seen], masteredIds: [...P.good], wrongIds: [...P.bad], readModuleIds: [...P.read], perfectStreak: P.streak, history: P.hist.slice(-16) })) } catch { } };
+
+const mods = s => HUB.getModules(s), name = m => m.shortTitle || m.title;
+const allQ = ids => HUB.getAllQuestions(ids ? { moduleIds: ids } : undefined);
+const badQ = () => allQ().filter(q => P.bad.has(String(q.id)));
+const stat = m => { const n = m.questions.length, g = m.questions.filter(q => P.good.has(String(q.id))).length; return { n, g, p: n ? Math.round(g / n * 100) : 0 } };
+const month = () => mods('monthly').sort((a, b) => b.id.localeCompare(a.id))[0];
+const isDone = m => P.read.has(m.id) || stat(m).p >= 60;
+const PLAN = HUB.NEWBIE_PLAN.map(d => ({ ...d, m: HUB.getModule(d.moduleId) }));
+const passed = () => P.hist.some(h => h.mode === '新人' && h.score === 100);
+const planDone = () => PLAN.filter(d => d.m ? isDone(d.m) : passed()).length;
+
+/* ── 外框 ── */
+const TABS = [['', 'book', '學習'], ['exam', 'exam', '考試'], ['more', 'more', '補充']];
+const dock = on => `<nav class="dock" aria-label="選單"><div class="wrap">${TABS.map(([k, i, t]) => { const n = k === 'exam' ? badQ().length : 0; return `<a href="#/${k}" class="${k === on ? 'on' : ''}" ${k === on ? 'aria-current="page"' : ''} ${n ? `aria-label="${t}，${n} 題錯題"` : ''}>${ic[i]}${n ? `<em>${n}</em>` : ''}<span>${t}</span></a>` }).join('')}</div></nav>`;
+const head = (t, back) => `<header><div class="wrap row">${back != null ? `<button class="ib" data-go="${back}" aria-label="返回">${ic.back}</button>` : '<img class="logo" src="icon-180.png" alt="">'}<h1>${esc(t)}</h1></div></header>`;
+const page = (t, body, { tab = '', back, bar } = {}) => { app.className = bar ? 'nodock' : ''; app.innerHTML = head(t, back) + `<main class="wrap">${body}</main>` + (bar ? `<div class="bar"><div class="wrap">${bar}</div></div>` : dock(tab)) };
+const pg = p => `<div class="pg"><i style="width:${p}%"></i></div>`;
+const row = (go, b, small, left = '', right = '') => `<button class="vcard" data-go="${go}">${left}<span class="b"><b>${b}</b><small>${small}</small></span>${right}${ic.go}</button>`;
+
+/* ── 學習 ── */
+function home() {
+  const c = COURSES.filter(c => Course.rec(c.id).at && Course.pct(c) < 100).sort((a, b) => Course.rec(b.id).at - Course.rec(a.id).at)[0], d = PLAN.find(d => d.m ? !isDone(d.m) : !passed());
+  const nx = c ? [`#/course/${c.id}`, `接著看・${c.title}`, c.list[Course.at(c, Course.rec(c.id).t)].title] : d ? [d.m ? `#/unit/${d.m.id}/newbie` : '#/newbie', `接著學・${d.day}`, d.m ? name(d.m) : '新人綜合考'] : null;
+  const pm = [...mods('newbie'), ...mods('monthly')], n = planDone();
+  const z = (go, i, b, s, p) => `<button class="zone" data-go="${go}"><span class="zi">${ic[i]}</span><span><b>${b}</b><small>${s}</small></span>${ic.go}${pg(p)}</button>`;
+  page('門市培訓', `${nx ? `<button class="next" data-go="${nx[0]}"><span class="b"><small>${esc(nx[1])}</small><b>${esc(nx[2])}</b></span>${ic.go}</button>` : ''}
+    ${z('#/newbie', 'user', '新人', `七天照順序學，完成 ${n}／${PLAN.length}`, n / PLAN.length * 100)}
+    ${z('#/product', 'sofa', '產品資訊', `依類別查，每月新品也在這裡`, pm.reduce((a, m) => a + stat(m).p, 0) / pm.length)}
+    ${z('#/company', 'film', '公司內部培訓', `影片課和重點整理，${COURSES.length} 門`, COURSES.reduce((a, c) => a + Course.pct(c), 0) / COURSES.length)}`);
+}
+function newbie() {
+  page('新人', `<p class="lead">每天讀一個單元，讀完就考。</p>${PLAN.map(d => { const ok = d.m ? isDone(d.m) : passed(), n = d.day.replace('Day ', ''); return d.m ? row(`#/unit/${d.m.id}/newbie`, esc(name(d.m)), esc(d.focus), `<span class="day ${ok ? 'ok' : ''}">${ok ? ic.ok : `第<em>${n}</em>天`}</span>`) : `<button class="vcard" data-quiz="newbie"><span class="day ${ok ? 'ok' : ''}">${ok ? ic.ok : `第<em>${n}</em>天`}</span><span class="b"><b>新人綜合考</b><small>五個單元混著考，目標 100 分</small></span>${ic.go}</button>` }).join('')}`, { back: '#/' });
+}
+const cardHit = (c, k) => [c.title, c.tag, c.priceOrSpec, c.tip, ...(c.rows || []).map(r => r.badge + r.text)].join(' ').toLowerCase().includes(k);
+/* 示意圖：data/images.js 用「重點卡 id」或「標題開頭」對應 */
+const IMG = window.ML_IMAGES || {}, IMK = Object.keys(IMG).filter(k => !/-card-\d+$/.test(k));
+const figs = (id, t = '') => { const k = id && IMG[id] ? id : IMK.find(k => t.replace(/^[^\p{L}\p{N}]+/u, '').startsWith(k)), L = IMG[k]; return L ? `<div class="figs ${L.length === 1 ? 'one' : ''}">${L.map((i, n) => `<button class="fig" data-fig="${esc(k)}" data-at="${n}" aria-label="放大看：${esc(i.caption)}"><img loading="lazy" src="${esc(i.src)}" width="${i.w}" height="${i.h}" alt=""><span>${esc(i.caption)}</span></button>`).join('')}</div>` : '' };
+const kcard = (c, from = '', open = false) => `<details class="kc" ${open ? 'open' : ''}><summary><span class="b"><b>${esc(c.title)}</b><small>${esc(from || c.priceOrSpec || c.tag)}</small></span>${ic.down}</summary><div class="kv">${figs(c.id, c.title)}${(c.rows || []).map(r => `<div class="r ${esc(r.kind)}"><b class="k">${esc(r.badge)}</b>${esc(r.text)}</div>`).join('')}${c.tip ? `<div class="tip">${esc(c.tip.replace(/^💬\s*/, ''))}</div>` : ''}</div></details>`;
+const searchBox = ph => `<div class="search">${ic.find}<input type="search" id="q" placeholder="${ph}" aria-label="${ph}" autocomplete="off" enterkeyhint="search"></div>`;
+/* 注音還在選字時不要更新畫面 */
+const onType = (el, fn) => { let c = false; el.addEventListener('compositionstart', () => c = true); el.addEventListener('compositionend', () => { c = false; fn(el.value.trim().toLowerCase()) }); el.addEventListener('input', () => { if (!c) fn(el.value.trim().toLowerCase()) }) };
+function product() {
+  const r = m => row(`#/unit/${m.id}/product`, esc(name(m)), m.cards?.length ? `${m.cards.length} 張重點卡・${m.questions.length} 題` : `複習總表・${m.questions.length} 題`, '', isDone(m) ? '<span class="tag ok">讀過</span>' : '');
+  const list = `<h2 class="sec">依類別</h2>${mods('newbie').map(r).join('')}<h2 class="sec">每月新品與檔期</h2>${mods('monthly').map(r).join('')}<h2 class="sec">桃園店限定</h2>${mods('taoyuan').map(r).join('')}<p class="lead">其他門市不用讀，也不會考到。</p>`;
+  page('產品資訊', `${searchBox('找產品、材質，例如 泡芙')}<div id="r">${list}</div>`, { back: '#/' });
+  onType($('#q'), k => { if (!k) return void ($('#r').innerHTML = list); const h = HUB.modules.flatMap(m => (m.cards || []).filter(c => cardHit(c, k)).map(c => [c, m])); $('#r').innerHTML = h.length ? h.slice(0, 40).map(([c, m]) => kcard(c, name(m))).join('') : '<p class="empty">重點卡裡沒有這個詞，換個說法試試。</p>' });
+}
+function company() {
+  page('公司內部培訓', COURSES.map(c => `<button class="vc" data-go="#/course/${c.id}"><div class="im">${ic.film}<img src="https://i.ytimg.com/vi/${c.yt}/hqdefault.jpg" alt="" onerror="this.remove()"><span>${Course.long(c.dur)}</span></div><div class="tx"><b>${esc(c.title)}</b><small>${esc(c.sub)}</small><small>${c.parts.length} 個單元，看完 ${Course.rec(c.id).done.length}／${c.list.length} 段</small>${pg(Course.pct(c))}</div></button>`).join(''), { back: '#/' });
+}
+/* 舊的複習表、速查表是整塊 HTML，拆成一張張可以收合的卡 */
+function blocks(html) {
+  const d = new DOMParser().parseFromString(html || '', 'text/html'); d.querySelectorAll('button,input,.search-box,script').forEach(e => e.remove());
+  const clean = e => { e.querySelectorAll('[style]').forEach(x => x.removeAttribute('style')); return e.innerHTML };
+  return [...d.querySelectorAll('.notes-card')].map(s => ({ t: (s.querySelector('h2')?.textContent || '').trim(), red: s.classList.contains('red-card'), k: s.dataset.kb || s.dataset.mat || '', items: [...s.querySelectorAll('.mini-card,.note-item')].map(e => e.matches('.note-item') ? { note: clean(e).replace(/❌\s*/g, ''), x: e.textContent } : { t: e.querySelector('.mini-title')?.textContent.trim() || '', s: e.querySelector('.mini-price')?.textContent.trim() || '', rows: [...e.querySelectorAll('.kv-row')].map(r => [r.querySelector('.kv-badge')?.textContent.trim() || '', clean(r.querySelector('.kv-badge')?.nextElementSibling || r), r.querySelector('.kv-badge.err') ? 'err' : '']), x: e.textContent }) }));
+}
+const bcard = i => i.note ? `<li>${i.note}</li>` : `<details class="kc"><summary><span class="b"><b>${esc(i.t)}</b><small>${esc(i.s)}</small></span>${ic.down}</summary><div class="kv">${figs('', i.t)}${i.rows.map(([b, h, e]) => `<div class="r ${e}"><b class="k">${esc(b)}</b>${h}</div>`).join('')}</div></details>`;
+const bsec = s => { const n = s.items.filter(i => i.note), m = s.items.filter(i => !i.note); return `${n.length ? `<section class="card ${s.red ? 'warn' : ''}"><h2>${esc(s.t)}</h2><ul>${n.map(bcard).join('')}</ul></section>` : `<h2 class="sec">${esc(s.t)}</h2>`}${m.map(bcard).join('')}` };
+function unit(id, from = 'product') {
+  const m = HUB.getModule(id); if (!m) return location.replace('#/'); const s = m.summary, tags = [...new Set((m.cards || []).map(c => c.tag))], f = s?.faces;
+  page(name(m), `${s ? `<section class="card"><p class="say">${esc(s.oneLiner)}</p><p class="an">${esc(s.analogy)}</p>${f ? [['功能', f.func], ['情感', f.emo], ['經濟', f.econ]].map(([a, b]) => `<div class="face"><b>${a}</b><span>${esc(b)}</span></div>`).join('') : ''}</section>` : ''}
+    ${s?.redFlags?.length ? `<section class="card warn"><h2>千萬別這樣說</h2><ul>${s.redFlags.map(r => `<li>${esc(r.replace(/^❌\s*/, ''))}</li>`).join('')}</ul></section>` : ''}
+    ${m.cards?.length ? `<h2 class="sec">重點卡</h2><div class="filters">${['全部', ...tags].map((t, i) => `<button class="chip ${i ? '' : 'on'}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div><div id="cs">${m.cards.map(c => kcard(c)).join('')}</div>` : ''}${blocks(m.legacyHtml).map(bsec).join('')}`,
+    { back: from === 'newbie' ? '#/newbie' : '#/product', bar: `<button class="btn ${P.read.has(id) ? 'soft' : 'line'}" data-read="${id}">${P.read.has(id) ? ic.ok + '讀完了' : '標記讀完'}</button><button class="btn main grow" data-quiz="${id}">考這個單元</button>` });
+  $$('[data-tag]').forEach(b => b.onclick = () => { $$('[data-tag]').forEach(x => x.classList.toggle('on', x === b)); $('#cs').innerHTML = m.cards.filter(c => b.dataset.tag === '全部' || c.tag === b.dataset.tag).map(c => kcard(c)).join('') });
+}
+
+/* ── 考試 ── */
+const pool = { ids: new Set(HUB.getDefaultMixIds()), n: 10 };
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
+/* 出題順序：錯題 → 沒看過 → 看過還不熟 → 已經會的；每個單元平均出 */
+function draw(ids, n) {
+  const rank = q => { const k = String(q.id); return P.bad.has(k) ? 0 : !P.seen.has(k) ? 1 : P.good.has(k) ? 3 : 2 }, L = shuffle(ids).map(i => shuffle(allQ([i])).sort((a, b) => rank(a) - rank(b))).filter(l => l.length), out = [];
+  while (out.length < n && L.some(l => l.length)) for (const l of L) if (out.length < n && l.length) out.push(l.shift()); return shuffle(out);
+}
+let Q = null;
+function start(kind) {
+  const ids = kind === 'newbie' ? HUB.getNewbieIds() : kind === 'month' ? [month().id] : kind === 'all' ? HUB.getDefaultMixIds() : kind === 'mine' ? [...pool.ids] : [kind];
+  const list = kind === 'bad' ? shuffle(badQ()).slice(0, 20) : kind === 'again' ? shuffle(Q.list.filter(q => q.pick !== q.right)) : draw(ids, kind === 'all' ? 20 : kind === 'mine' ? pool.n : 10);
+  if (!list.length) return;
+  const label = { newbie: '新人', month: '月度', all: '混考', bad: '錯題', again: '錯題' }[kind] || '自訂';
+  Q = { label, i: 0, end: false, from: Q && kind === 'again' ? Q.from : location.hash || '#/exam', list: list.map(q => { const o = shuffle(q.options.map((t, i) => ({ t, ok: i === q.answer }))); return { ...q, opts: o.map(x => x.t), right: o.findIndex(x => x.ok), pick: null } }) };
+  location.hash === '#/quiz' ? route() : location.hash = '#/quiz';
+}
+function exam() {
+  const b = badQ().length, m = month(), e = (k, t, s, off) => `<button class="vcard" data-quiz="${k}" ${off ? 'disabled style="opacity:.55"' : ''}><span class="b"><b>${t}</b><small>${s}</small></span>${off ? '' : ic.go}</button>`;
+  page('考試', `${e('newbie', '新人綜合考', '五個基礎單元，10 題')}${e('month', '當月考核', `${esc(name(m))}，10 題`)}${e('all', '全部混考', '所有單元，20 題，不含桃園店限定')}${e('bad', '重考錯題', b ? `還有 ${b} 題，答對就會移除` : '目前沒有錯題', !b)}${b ? row('#/wrong', '看錯題解析', '先看懂再重考') : ''}
+    <section class="card" style="margin-top:18px"><h2>自己選範圍</h2><div class="pick">${HUB.STAGES.flatMap(s => mods(s.id)).map(m => `<button class="chip ${pool.ids.has(m.id) ? 'on' : ''}" aria-pressed="${pool.ids.has(m.id)}" data-pick="${m.id}">${esc(name(m))}</button>`).join('')}</div><p class="lb">題數</p><div class="pick">${[10, 20, 30].map(n => `<button class="chip ${pool.n === n ? 'on' : ''}" aria-pressed="${pool.n === n}" data-n="${n}">${n} 題</button>`).join('')}</div><button class="btn main full" style="margin-top:16px" data-quiz="mine" ${pool.ids.size ? '' : 'disabled'}>${pool.ids.size ? '開始考試' : '先選至少一個單元'}</button></section>
+    ${P.hist.length ? `<section class="card"><h2>最近成績</h2>${P.hist.slice(-5).reverse().map(h => `<div class="hist num"><span>${esc(h.date)}　${esc(h.mode)}，${esc(h.total)} 題</span><b>${esc(h.score)} 分</b></div>`).join('')}</section>` : ''}`, { tab: 'exam' });
+}
+const ABCD = 'ABCD';
+function quiz() {
+  if (!Q) return location.replace('#/exam'); if (Q.end) return result();
+  const q = Q.list[Q.i], n = Q.list.length, left = Q.list.filter(x => x.pick == null).length, last = Q.i === n - 1;
+  page(`${Q.label}考試`, `<div class="qp" aria-hidden="true">${Q.list.map((x, i) => `<i class="${i === Q.i ? 'c' : x.pick != null ? 'a' : ''}"></i>`).join('')}</div><div class="qh num"><span>第 ${Q.i + 1}／${n} 題</span><span>${esc(q.moduleTitle)}</span></div><h2 class="qt">${esc(q.q)}</h2>${q.opts.map((o, i) => `<button class="opt ${q.pick === i ? 'on' : ''}" aria-pressed="${q.pick === i}" data-o="${i}"><i>${ABCD[i]}</i><span>${esc(o)}</span></button>`).join('')}`,
+    { back: Q.from === '#/quiz' ? '#/exam' : Q.from, bar: `<button class="btn line" data-mv="-1" ${Q.i ? '' : 'disabled'}>上一題</button>${last ? `<button class="btn main grow" data-hand>${left ? `還有 ${left} 題沒答` : '交卷'}</button>` : '<button class="btn main grow" data-mv="1">下一題</button>'}` });
+}
+function hand() {
+  const left = Q.list.findIndex(q => q.pick == null); if (left >= 0) { Q.i = left; return quiz(), scrollTo(0, 0) }
+  Q.end = true; let ok = 0; Q.list.forEach(q => { const k = String(q.id); P.seen.add(k); if (q.pick === q.right) { ok++; P.good.add(k); P.bad.delete(k) } else { P.bad.add(k); P.good.delete(k) } });
+  Q.score = Math.round(ok / Q.list.length * 100); Q.ok = ok; P.streak = Q.score === 100 ? P.streak + 1 : 0; const d = new Date(); P.hist.push({ score: Q.score, total: Q.list.length, date: `${d.getMonth() + 1}/${d.getDate()}`, mode: Q.label }); save(); quiz(); scrollTo(0, 0);
+}
+const answer = q => `<details class="kc" ${q.pick !== q.right ? 'open' : ''}><summary><span class="b"><b>${esc(q.q)}</b><small>${esc(q.moduleTitle)}</small></span>${ic.down}</summary><div class="kv">${q.opts.map((o, i) => i === q.right || i === q.pick ? `<div class="opt ${i === q.right ? 'yes' : 'no'}"><i>${ABCD[i]}</i><span>${esc(o)}</span></div>` : '').join('')}<div class="ex"><b>為什麼</b>${esc(q.explain)}</div></div></details>`;
+function result() {
+  const w = Q.list.filter(q => q.pick !== q.right), g = Q.list.filter(q => q.pick === q.right);
+  page('成績', `<section class="card score ${w.length ? '' : 'ok'}"><b class="num">${Q.score} 分</b>${w.length ? `答對 ${Q.ok}／${Q.list.length} 題，先看懂下面這 ${w.length} 題` : `${Q.list.length} 題全對，這個範圍過關了`}</section>${w.length ? `<h2 class="sec">答錯的</h2>${w.map(answer).join('')}` : ''}${g.length ? `<h2 class="sec">答對的</h2>${g.map(answer).join('')}` : ''}`, { back: '#/exam', bar: `<button class="btn ${w.length ? 'line' : 'main grow'}" data-go="#/exam">回考試</button>${w.length ? '<button class="btn main grow" data-quiz="again">重考錯題</button>' : ''}` });
+}
+function wrong() {
+  const b = badQ(); page('錯題解析', b.length ? b.map(q => answer({ ...q, opts: q.options, right: q.answer, pick: q.answer })).join('') : '<p class="empty">目前沒有錯題。</p>', b.length ? { back: '#/exam', bar: '<button class="btn main grow" data-quiz="bad">重考錯題</button>' } : { back: '#/exam', tab: 'exam' });
+}
+
+/* ── 補充 ── */
+let KB = null, kbk = '', kbq = '';
+function more() {
+  KB ||= [...blocks(HUB.reference.kbHtml), ...blocks(HUB.reference.matHtml)];
+  const short = { metrics: '布料皮革指標', materials: '材質優缺點', 'promo-why': '活動怎麼推', fabric: '布料與牛皮', 'sofa-struct': '沙發結構與五金', wood: '實木與板材' }, ks = [...new Set(KB.map(s => s.k))];
+  const list = () => { const o = KB.filter(s => !kbk || s.k === kbk).map(s => ({ ...s, t: s.t.replace(/^[一二三四]、/, '').split('｜')[0], items: s.items.filter(i => !kbq || i.x.toLowerCase().includes(kbq)) })).filter(s => s.items.length); $('#r').innerHTML = o.map(bsec).join('') || '<p class="empty">查不到這個詞，換個說法試試。</p>' };
+  page('補充', `${searchBox('查名詞、材質，例如 耐磨')}<div class="filters">${['', ...ks].map(k => `<button class="chip ${k === kbk ? 'on' : ''}" data-k="${esc(k)}">${esc(k ? short[k] || k : '全部')}</button>`).join('')}</div><div id="r"></div>`, { tab: 'more' });
+  $('#q').value = kbq; list(); onType($('#q'), k => { kbq = k; list() }); $$('[data-k]').forEach(b => b.onclick = () => { kbk = b.dataset.k; $$('[data-k]').forEach(x => x.classList.toggle('on', x === b)); list() });
+}
+
+/* ── 切換頁面 ── */
+let leave = null; const pos = {}; let here = null;
+function route() {
+  leave?.(); leave = null; app.style.removeProperty('--cvh'); const h = location.hash || '#/', [, a = '', b, c] = h.split('/');
+  const co = a === 'course' && COURSES.find(c => c.id === b);
+  if (co) leave = Course.open(co, app, { ic, esc, head }); else ({ newbie, product, company, exam, quiz, wrong, more, unit: () => unit(b, c) }[a] || home)();
+  document.title = ($('h1')?.textContent || '') === '門市培訓' ? '門市培訓' : `${$('h1')?.textContent}｜門市培訓`; here = h; if (!co) scrollTo(0, pos[h] && a !== 'quiz' ? pos[h] : 0);
+}
+addEventListener('scroll', () => { if (here) pos[here] = scrollY }, { passive: true });
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
+  if (d.go != null) { const up = b.classList.contains('ib'); if (!up) pos[d.go] = 0; location.hash = d.go }
+  else if (d.quiz) start(d.quiz);
+  else if (d.read) { P.read.has(d.read) ? P.read.delete(d.read) : P.read.add(d.read); save(); const on = P.read.has(d.read); b.className = `btn ${on ? 'soft' : 'line'}`; b.innerHTML = on ? ic.ok + '讀完了' : '標記讀完' }
+  else if (d.pick) { pool.ids.has(d.pick) ? pool.ids.delete(d.pick) : pool.ids.add(d.pick); exam() }
+  else if (d.n) { pool.n = +d.n; exam() }
+  else if (d.o != null) { const q = Q.list[Q.i], i = Q.i; q.pick = +d.o; quiz(); if (i < Q.list.length - 1) setTimeout(() => { if (Q && !Q.end && Q.i === i && location.hash === '#/quiz') { Q.i++; quiz(); scrollTo(0, 0) } }, 260) }
+  else if (d.mv) { Q.i += +d.mv; quiz(); scrollTo(0, 0) }
+  else if ('hand' in d) hand();
+});
+addEventListener('hashchange', route);
+app.addEventListener('click', e => { const l = e.target.closest('a[href^="#/"]'); if (l) { e.preventDefault(); location.hash = l.getAttribute('href') } });
+/* 發佈新版時頁面會自動重整：考到一半的題目要留著 */
+const hot = window.claude?.hot, boot = d => { if (d?.Q) Q = d.Q; if (d?.h && !location.hash) { location.hash = d.h; return } route() };
+hot?.snapshot?.(() => ({ Q, h: location.hash })); hot?.ready ? hot.ready(boot) : boot(hot?.data);
+
+/* ── 圖片放大：左右滑換張，點圖放大再滑動看細節 ── */
+const box = document.createElement('dialog'); box.className = 'lb-box'; document.body.append(box);
+function zoom(k, at) {
+  const L = IMG[k]; if (!L) return;
+  box.innerHTML = `<div class="lbh"><b></b><button aria-label="關閉">${ic.x}</button></div><div class="lbs">${L.map(i => `<div class="lbi"><img src="${esc(i.src)}" alt="${esc(i.caption)}"></div>`).join('')}</div>`;
+  const s = box.querySelector('.lbs'), t = box.querySelector('.lbh b'), tell = () => { const n = Math.min(L.length - 1, Math.round(s.scrollLeft / (s.clientWidth || 1))); t.textContent = L[n].caption + (L.length > 1 ? `　${n + 1}／${L.length}` : '') };
+  box.showModal(); s.scrollLeft = at * s.clientWidth; tell(); s.onscroll = tell;
+  box.querySelectorAll('.lbi').forEach(e => e.onclick = () => { const r = s.scrollLeft; e.classList.toggle('big'); s.scrollLeft = r });
+  box.querySelector('.lbh button').onclick = () => box.close();
+}
+box.addEventListener('keydown', e => { const s = box.querySelector('.lbs'), d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) s.scrollBy({ left: d * s.clientWidth }) });
+addEventListener('hashchange', () => box.open && box.close());
+app.addEventListener('click', e => { const f = e.target.closest('[data-fig]'); if (f) zoom(f.dataset.fig, +f.dataset.at) });
