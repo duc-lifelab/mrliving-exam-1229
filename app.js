@@ -60,10 +60,13 @@ const searchBox = ph => `<div class="search">${ic.find}<input type="search" id="
 /* 注音還在選字時不要更新畫面 */
 const onType = (el, fn) => { let c = false; el.addEventListener('compositionstart', () => c = true); el.addEventListener('compositionend', () => { c = false; fn(el.value.trim().toLowerCase()) }); el.addEventListener('input', () => { if (!c) fn(el.value.trim().toLowerCase()) }) };
 function product() {
-  const r = m => row(`#/unit/${m.id}/product`, esc(name(m)), m.cards?.length ? `${m.cards.length} 張重點卡・${m.questions.length} 題` : `複習總表・${m.questions.length} 題`, '', isDone(m) ? '<span class="tag ok">讀過</span>' : '');
+  const r = m => row(`#/unit/${m.id}/product`, esc(name(m)), Lesson.has(m.id) ? `${Lesson.has(m.id).length} 課・${m.questions.length} 題` : m.cards?.length ? `${m.cards.length} 張重點卡・${m.questions.length} 題` : `複習總表・${m.questions.length} 題`, '', isDone(m) ? '<span class="tag ok">讀過</span>' : '');
   const list = `<h2 class="sec">依類別</h2>${mods('newbie').map(r).join('')}<h2 class="sec">每月新品與檔期</h2>${mods('monthly').map(r).join('')}<h2 class="sec">桃園店限定</h2>${mods('taoyuan').map(r).join('')}<p class="lead">其他門市不用讀，也不會考到。</p>`;
   page('產品資訊', `${searchBox('找產品、材質，例如 泡芙')}<div id="r">${list}</div>`, { back: '#/' });
-  onType($('#q'), k => { if (!k) return void ($('#r').innerHTML = list); const h = HUB.modules.flatMap(m => (m.cards || []).filter(c => cardHit(c, k)).map(c => [c, m])); $('#r').innerHTML = h.length ? h.slice(0, 40).map(([c, m]) => { const L = Lesson.has(m.id), i = L ? L.findIndex(l => l.id === c.id) : -1; return i < 0 ? kcard(c, name(m)) : row(`#/lesson/${m.id}/${i}/product`, esc(L[i].t), esc(name(m))) }).join('') : '<p class="empty">重點卡裡沒有這個詞，換個說法試試。</p>' });
+  onType($('#q'), k => {
+    if (!k) return void ($('#r').innerHTML = list); const h = [];
+    for (const m of HUB.modules) { const L = Lesson.has(m.id) || []; L.forEach((l, i) => { if (Lesson.text(l).includes(k) || (m.cards || []).some(c => c.id === l.id && cardHit(c, k))) h.push(row(`#/lesson/${m.id}/${i}/product`, esc(l.t), esc(name(m)))) }); (m.cards || []).forEach(c => { if (!L.some(l => l.id === c.id) && cardHit(c, k)) h.push(kcard(c, name(m))) }) }
+    $('#r').innerHTML = h.slice(0, 40).join('') || '<p class="empty">課文裡沒有這個詞，換個說法試試。</p>' });
 }
 function company() {
   page('公司內部培訓', COURSES.map(c => `<button class="vc" data-go="#/course/${c.id}"><div class="im">${ic.film}<img src="https://i.ytimg.com/vi/${c.yt}/hqdefault.jpg" alt="" onerror="this.remove()"><span>${Course.long(c.dur)}</span></div><div class="tx"><b>${esc(c.title)}</b><small>${esc(c.sub)}</small><small>${c.parts.length} 個單元，看完 ${Course.rec(c.id).done.length}／${c.list.length} 段</small>${pg(Course.pct(c))}</div></button>`).join(''), { back: '#/' });
@@ -76,9 +79,19 @@ function blocks(html) {
 }
 const bcard = i => i.note ? `<li>${i.note}</li>` : `<details class="kc"><summary><span class="b"><b>${esc(i.t)}</b><small>${esc(i.s)}</small></span>${ic.down}</summary><div class="kv">${figs('', i.t)}${i.rows.map(([b, h, e]) => `<div class="r ${e}"><b class="k">${esc(b)}</b>${h}</div>`).join('')}</div></details>`;
 const bsec = s => { const n = s.items.filter(i => i.note), m = s.items.filter(i => !i.note); return `${n.length ? `<section class="card ${s.red ? 'warn' : ''}"><h2>${esc(s.t)}</h2><ul>${n.map(bcard).join('')}</ul></section>` : `<h2 class="sec">${esc(s.t)}</h2>`}${m.map(bcard).join('')}` };
+const lcard = (id, l, i, from, no = `第 ${i + 1} 課`) => `<button data-go="#/lesson/${id}/${i}/${from}">${Lesson.img(l.cover, '', i > 3)}<span><small>${no}${P.read.has(l.id) ? '　讀過' : ''}</small><b>${esc(l.t)}</b></span></button>`;
+/* 課末的「文字重點」：有重點卡就用重點卡，沒有就從原本的複習表把對應的幾格帶進來 */
+let KB = null; const kb = () => KB ||= [...blocks(HUB.reference.kbHtml), ...blocks(HUB.reference.matHtml)];
+const bare = t => t.replace(/^[^\p{L}\p{N}]+/u, '');
+const full = i => `<h3>${esc(bare(i.t))}</h3>${i.s ? `<p class="ks">${esc(i.s)}</p>` : ''}${i.rows.map(([b, h, e]) => `<div class="r ${e}"><b class="k">${esc(b)}</b>${h}</div>`).join('')}`;
+const keep = (m, l) => {
+  const c = (m.cards || []).find(c => c.id === l.id); if (c) return (c.rows || []).map(r => `<div class="r ${esc(r.kind)}"><b class="k">${esc(r.badge)}</b>${esc(r.text)}</div>`).join('');
+  const on = t => (l.kb || []).some(k => bare(t).startsWith(k));
+  return (m.legacyHtml ? blocks(m.legacyHtml) : kb()).map(s => on(s.t) ? s.items.map(i => i.note ? `<div class="r">${i.note}</div>` : full(i)).join('') : s.items.filter(i => !i.note && on(i.t)).map(full).join('')).join('');
+};
 function unit(id, from = 'product') {
   const m = HUB.getModule(id); if (!m) return location.replace('#/'); const LS = Lesson.has(id), s = m.summary, tags = [...new Set((m.cards || []).map(c => c.tag))], f = s?.faces;
-  if (LS) return page(name(m), `${s ? `<section class="card"><p class="say">${esc(s.oneLiner)}</p></section>` : ''}<div class="ll">${LS.map((l, i) => `<button data-go="#/lesson/${id}/${i}/${from}">${Lesson.img(l.cover, '', i > 3)}<span><small>第 ${i + 1} 課${P.read.has(l.id) ? '　讀過' : ''}</small><b>${esc(l.t)}</b></span></button>`).join('')}</div>${s?.redFlags?.length ? `<section class="card warn"><h2>千萬別這樣說</h2><ul>${s.redFlags.map(r => `<li>${esc(r.replace(/^❌\s*/, ''))}</li>`).join('')}</ul></section>` : ''}`,
+  if (LS) return page(name(m), `${s ? `<section class="card"><p class="say">${esc(s.oneLiner)}</p></section>` : ''}<div class="ll">${LS.map((l, i) => lcard(id, l, i, from)).join('')}</div>${s?.redFlags?.length ? `<section class="card warn"><h2>千萬別這樣說</h2><ul>${s.redFlags.map(r => `<li>${esc(r.replace(/^❌\s*/, ''))}</li>`).join('')}</ul></section>` : ''}`,
     { back: from === 'newbie' ? '#/newbie' : '#/product', bar: `<button class="btn main grow" data-quiz="${id}">考這個單元</button>` });
   page(name(m), `${s ? `<section class="card"><p class="say">${esc(s.oneLiner)}</p><p class="an">${esc(s.analogy)}</p>${f ? [['功能', f.func], ['情感', f.emo], ['經濟', f.econ]].map(([a, b]) => `<div class="face"><b>${a}</b><span>${esc(b)}</span></div>`).join('') : ''}</section>` : ''}
     ${s?.redFlags?.length ? `<section class="card warn"><h2>千萬別這樣說</h2><ul>${s.redFlags.map(r => `<li>${esc(r.replace(/^❌\s*/, ''))}</li>`).join('')}</ul></section>` : ''}
@@ -89,11 +102,11 @@ function unit(id, from = 'product') {
 
 /* 圖文課：按「下一課」就算讀過這一課；全部讀過，這個單元就算讀完 */
 function lesson(id, n, from = 'product') {
-  const m = HUB.getModule(id), L = m && Lesson.has(id), l = L?.[+n]; if (!l) return location.replace('#/product');
-  const c = m.cards.find(c => c.id === l.id), last = +n === L.length - 1;
-  page(l.t, `<article class="ls"><div class="cvx">${Lesson.img(l.cover, '', false)}<p>${esc(l.lead)}</p></div>${Lesson.body(l.body)}${c ? `<details class="kc"><summary><span class="b"><b>文字重點</b><small>考前複習用，寫得比較細</small></span>${ic.down}</summary><div class="kv">${(c.rows || []).map(r => `<div class="r ${esc(r.kind)}"><b class="k">${esc(r.badge)}</b>${esc(r.text)}</div>`).join('')}</div></details>` : ''}</article>`,
-    { back: `#/unit/${id}/${from}`, bar: `<button class="btn line" data-go="#/lesson/${id}/${+n - 1}/${from}" ${+n ? '' : 'disabled'}>上一課</button><button class="btn main grow" data-nl>${last ? '讀完了，去考試' : '下一課'}</button>` });
-  $('[data-nl]').onclick = e => { e.stopPropagation(); P.read.add(l.id); if (L.every(x => P.read.has(x.id))) P.read.add(id); save(); if (last) return start(id); const to = `#/lesson/${id}/${+n + 1}/${from}`; pos[to] = 0; location.hash = to };
+  const ref = id === 'ref', m = ref ? { id } : HUB.getModule(id), L = m && Lesson.has(id), l = L?.[+n]; if (!l) return location.replace('#/product');
+  const k = keep(m, l), last = +n === L.length - 1;
+  page(l.t, `<article class="ls"><div class="cvx">${Lesson.img(l.cover, '', false)}<p>${esc(l.lead)}</p></div>${Lesson.body(l.body)}${k ? `<details class="kc"><summary><span class="b"><b>文字重點</b><small>考前複習用，寫得比較細</small></span>${ic.down}</summary><div class="kv">${k}</div></details>` : ''}</article>`,
+    { back: ref ? '#/more' : `#/unit/${id}/${from}`, bar: `<button class="btn line" data-go="#/lesson/${id}/${+n - 1}/${from}" ${+n ? '' : 'disabled'}>上一課</button><button class="btn main grow" data-nl>${!last ? '下一課' : ref ? '讀完了' : '讀完了，去考試'}</button>` });
+  $('[data-nl]').onclick = e => { e.stopPropagation(); P.read.add(l.id); if (!ref && L.every(x => P.read.has(x.id))) P.read.add(id); save(); if (last && !ref) return start(id); const to = last ? '#/more' : `#/lesson/${id}/${+n + 1}/${from}`; if (!last) pos[to] = 0; location.hash = to };
 }
 
 /* ── 考試 ── */
@@ -141,13 +154,14 @@ function wrong() {
 }
 
 /* ── 補充 ── */
-let KB = null, kbk = '', kbq = '';
+let kbg = '', kbq = '';
 function more() {
-  KB ||= [...blocks(HUB.reference.kbHtml), ...blocks(HUB.reference.matHtml)];
-  const short = { metrics: '布料皮革指標', materials: '材質優缺點', 'promo-why': '活動怎麼推', fabric: '布料與牛皮', 'sofa-struct': '沙發結構與五金', wood: '實木與板材' }, ks = [...new Set(KB.map(s => s.k))];
-  const list = () => { const o = KB.filter(s => !kbk || s.k === kbk).map(s => ({ ...s, t: s.t.replace(/^[一二三四]、/, '').split('｜')[0], items: s.items.filter(i => !kbq || i.x.toLowerCase().includes(kbq)) })).filter(s => s.items.length); $('#r').innerHTML = o.map(bsec).join('') || '<p class="empty">查不到這個詞，換個說法試試。</p>' };
-  page('補充', `${searchBox('查名詞、材質，例如 耐磨')}<div class="filters">${['', ...ks].map(k => `<button class="chip ${k === kbk ? 'on' : ''}" data-k="${esc(k)}">${esc(k ? short[k] || k : '全部')}</button>`).join('')}</div><div id="r"></div>`, { tab: 'more' });
-  $('#q').value = kbq; list(); onType($('#q'), k => { kbq = k; list() }); $$('[data-k]').forEach(b => b.onclick = () => { kbk = b.dataset.k; $$('[data-k]').forEach(x => x.classList.toggle('on', x === b)); list() });
+  const R = Lesson.has('ref'), gs = [...new Set(R.map(l => l.g))];
+  const list = () => {
+    const hit = R.map((l, i) => [l, i]).filter(([l]) => kbq ? Lesson.text(l).includes(kbq) || keep({}, l).toLowerCase().includes(kbq) : !kbg || l.g === kbg);
+    $('#r').innerHTML = !hit.length ? '<p class="empty">查不到這個詞，換個說法試試。</p>' : (kbq ? [''] : kbg ? [kbg] : gs).map(g => `${g && !kbg ? `<h2 class="sec">${esc(g)}</h2>` : ''}<div class="ll">${hit.filter(([l]) => !g || l.g === g).map(([l, i]) => lcard('ref', l, i, 'more', esc(l.g))).join('')}</div>`).join('') };
+  page('補充', `${searchBox('查名詞、材質，例如 耐磨')}<div class="filters">${['', ...gs].map(g => `<button class="chip ${g === kbg ? 'on' : ''}" data-k="${esc(g)}">${esc(g || '全部')}</button>`).join('')}</div><div id="r"></div>`, { tab: 'more' });
+  $('#q').value = kbq; list(); onType($('#q'), k => { kbq = k; list() }); $$('[data-k]').forEach(b => b.onclick = () => { kbg = b.dataset.k; kbq = $('#q').value = ''; $$('[data-k]').forEach(x => x.classList.toggle('on', x === b)); list() });
 }
 
 /* ── 切換頁面 ── */
